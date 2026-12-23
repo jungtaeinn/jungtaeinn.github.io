@@ -1,6 +1,7 @@
 import { jobTitle } from '@/lib/profile';
 import AgenticGeo from './agentic-geo';
 import Career from './career';
+import { PressCoverage } from './press-links';
 import TechStack, { geoStack } from './tech-stack';
 import Image from 'next/image';
 import type { Metadata } from 'next';
@@ -93,7 +94,7 @@ export default function About({ locale }: { locale: Locale }) {
                   <p className="text-sm text-muted-foreground text-balance">{jobTitle}</p>
                 </CardHeader>
                 <details className="peer lg:hidden">
-                  <summary className="cursor-pointer px-6 pb-5 text-center text-sm text-primary">{locale === 'en' ? 'Career · Skills · Education · Contact' : '경력 · 기술 스택 · 학력 · 연락처'}</summary>
+                  <summary className="cursor-pointer px-6 pb-5 text-center text-sm text-primary">{locale === 'en' ? 'Career · Press · Skills · Education · Contact' : '경력 · 언론 보도 · 기술 스택 · 학력 · 연락처'}</summary>
                 </details>
                 <CardContent className="hidden space-y-4 peer-open:block lg:block">
                   <div className="flex items-center gap-2 text-sm">
@@ -106,6 +107,7 @@ export default function About({ locale }: { locale: Locale }) {
                   </div>
 
                   <Career locale={locale} />
+                  <PressCoverage locale={locale} />
                   <TechStack />
 
                   <section className="space-y-3">

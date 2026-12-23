@@ -1,7 +1,5 @@
 import type { Locale } from '@/lib/i18n';
 import Image from 'next/image';
-import Link from 'next/link';
-import { PressLinks, pressProjects } from './press-links';
 
 const companies = [
   {
@@ -42,14 +40,6 @@ export default function Career({ locale }: { locale: Locale }) {
               </li>
             ))}
           </ul>
-        </div>
-      ))}
-      {pressProjects.map(({ id, label, coverage }) => (
-        <div key={id} className="space-y-2">
-          <Link className="block text-sm text-primary hover:underline" href={`#${id}`}>
-            {label[locale]} →
-          </Link>
-          <PressLinks locale={locale} coverage={coverage} compact />
         </div>
       ))}
     </section>

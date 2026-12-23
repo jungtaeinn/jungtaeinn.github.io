@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { PressLinks, pressProjects } from './press-links';
+import { PressLinks, pressArticles } from './press-links';
 import { ArrowUpRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,7 +23,7 @@ export function ProjectCard({ project, locale, children }: {
   project: Project; locale: Locale; children?: React.ReactNode;
 }) {
   const { id, title, date, badge, stack, achievements, href, post, screenshot } = project;
-  const press = pressProjects.find(item => item.id === id);
+  const press = pressArticles.filter(item => item.project === id);
   const article = post ? `/posts/${post}/` : href?.startsWith('/posts/') ? href : null;
   const en = locale === 'en';
   return (
@@ -51,9 +51,14 @@ export function ProjectCard({ project, locale, children }: {
             {achievements[locale].map(point => <li key={point}>{point}</li>)}
           </ul>
         </div>
-        {(article || href || press || screenshot) && (
+        {(article || href || press.length > 0 || screenshot) && (
           <div className="flex flex-wrap gap-4 border-t pt-4 font-medium text-primary">
-            {press && <PressLinks locale={locale} coverage={press.coverage} />}
+            {press.length > 0 && (
+              <div className="w-full">
+                <h4 className="font-semibold text-foreground">{en ? 'Press coverage (Korean)' : '관련 기사'}</h4>
+                <PressLinks locale={locale} coverage={press} />
+              </div>
+            )}
             {screenshot && (
               <details className="w-full">
                 <summary className="cursor-pointer hover:underline">

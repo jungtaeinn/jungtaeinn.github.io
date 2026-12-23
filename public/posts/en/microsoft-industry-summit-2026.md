@@ -21,23 +21,31 @@ What I most wanted to explain on stage was why we connected four agents.
 
 ## 🔄 Four agents, one loop
 
-Imagine a customer asking, “At what point in my skincare routine should I apply this serum?”
+Our Sulwhasoo case study was featured in <a href="https://www.economicreview.kr/news/articleView.html?idxno=64021" target="_blank" rel="noopener noreferrer">Economic Review’s coverage of the summit (in Korean)</a>. To see how the four agents work together, imagine a customer asking, “At what point in my skincare routine should I apply this serum?”
 
-### 1. FACTS · Product information and schema markup
-
-First, we gather the product name, instructions and other details from the product detail page (PDP) to support the answer. The schema generation agent creates structured data (JSON-LD) for the page and applies it to the site. At this stage, the key is making sure **the structured data matches the brand’s official guidance**.
-
-### 2. INTENT · The context behind a customer’s search
+### 1. INTENT · The context behind a customer’s search
 
 On social media and in reviews, customers express the same concern in different ways. “Which step?” “Before toner?” “Right after cleansing?” We group these questions under the intent “order of application” and link them to the product information needed to answer them.
 
+At the time of the talk, we were using Microsoft Fabric to analyze about 15 million records, combining two years of historical data with a daily stream of social posts, reviews and market research. Each card on the dashboard describes a situation that prompts someone to look for a product. Marketers can open the original sources behind each card. **Only cards they approve** feed into schema and content generation.
+
+### 2. FACTS · Product information and schema markup
+
+We gather the product name, instructions and other details from the product detail page (PDP) to support the answer. The schema generation agent creates structured data (JSON-LD) for the page and applies it to the site. At this stage, the key is making sure **the structured data matches the brand’s official guidance**.
+
+One example I showed on stage was First Care Activating Serum on Sulwhasoo’s US site. A shopper saw one product, but the schema represented its variants as three separate product nodes. If we wanted to add instructions, which node should they point to?
+
+We merged the three nodes into one and linked the product page, the instructions and six new FAQ entries to that single node. Now the data makes it clear **which product the question and answer refer to** when someone asks whether to use the serum right after cleansing.
+
 ### 3. CONTENT · Answering the customer’s question
 
-We use the customer’s own phrasing and the product details to create FAQs and other content that answers their questions. In this case, the first sentence should tell readers exactly when to apply the serum. We check that the explanation stays within the brand’s official guidance before publishing it on the site.
+We use the customer’s own phrasing and the product details to create FAQs and other content that answers their questions. In this case, the first sentence should tell readers exactly when to apply the serum. AI drafts the copy, and the brand team checks it against official guidance and publishes it.
 
 ### 4. MEASURE · Using citations to decide what to do next
 
 After publication, we check how AI engines answer related questions and which pages they cite. For example, if they only cite the official page when the question includes the product name, we revisit whether customers who don’t know the name can find the answer using their own words.
+
+Because the same question can yield different answers each time, we put together a reference set of questions we call **golden queries**. We keep a core set of questions that reflect the brand’s identity and rotate in others as customer interests change. We run the same queries repeatedly across ChatGPT, Gemini and Google AI Overviews to see how often each engine cites the official page over time.
 
 That’s why the arrow on the slide loops back to the beginning. **We use the results to prioritize which questions to address and which content to improve next.**
 
@@ -49,6 +57,8 @@ That’s why the arrow on the slide loops back to the beginning. **We use the re
 ## 🛠️ Working as both PM and core developer
 
 As an engineer, my biggest challenges were designing a multi-agent system using AI Search, RAG and vision language models, and organizing data collection and processing around a medallion architecture. I used AI myself at every stage, from product planning and design through development and testing.
+
+For schema generation, we drew a clear line between **what the model proposes and what the code verifies**. Given a URL, the agent reads the page markup and reviews, then uses a vision language model to identify which product attributes the text in each image describes. If we receive product data as JSON, we skip extraction. Both paths converge on the same steps. We normalize the data, generate the schema and run checks in code. Anything that fails goes back for correction.
 
 To my surprise, the subject I had to study most as a PM was marketing. Even when answering a straightforward question about application order, I found myself wondering which words would sound natural to a Sulwhasoo customer. I needed to understand the brand’s voice before I could discuss what good content looked like.
 
