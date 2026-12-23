@@ -15,8 +15,8 @@ interface Project {
   post?: string;
 }
 
-export function ProjectCard({ project, locale, children, id }: {
-  project: Project; locale: Locale; children?: React.ReactNode; id?: string;
+export function ProjectCard({ project, locale, children, id, relatedLinks }: {
+  project: Project; locale: Locale; children?: React.ReactNode; id?: string; relatedLinks?: React.ReactNode;
 }) {
   const { title, date, badge, stack, achievements, href, post } = project;
   const article = post ? `/posts/${post}/` : href?.startsWith('/posts/') ? href : null;
@@ -25,7 +25,7 @@ export function ProjectCard({ project, locale, children, id }: {
     <Card id={id} className={`project-card scroll-mt-24 ${id ? 'border-primary border-l-4' : ''}`}>
       <CardHeader className="pb-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <CardTitle className={`min-w-[60%] flex-1 leading-snug ${id ? 'text-2xl' : 'text-lg'}`}>{title[locale]}</CardTitle>
+          <CardTitle className="min-w-[60%] flex-1 leading-snug text-lg">{title[locale]}</CardTitle>
           {badge && <Badge variant="secondary">{badge}</Badge>}
         </div>
         <p className="text-sm text-muted-foreground tabular-nums">{date}</p>
@@ -46,8 +46,9 @@ export function ProjectCard({ project, locale, children, id }: {
             {achievements[locale].map(point => <li key={point}>{point}</li>)}
           </ul>
         </div>
-        {(article || href) && (
+        {(article || href || relatedLinks) && (
           <div className="flex flex-wrap gap-4 border-t pt-4 font-medium text-primary">
+            {relatedLinks}
             {article && <Link className="hover:underline" href={localized(locale, article)}>{en ? 'Read the post' : '관련 포스팅 읽기'} →</Link>}
             {href && href !== article && (
               <a className="inline-flex items-center gap-1 hover:underline" href={href} target="_blank" rel="noopener noreferrer">

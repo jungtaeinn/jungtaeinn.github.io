@@ -1,4 +1,4 @@
-import { ExternalLink } from 'lucide-react';
+import { GeoPressLinks } from './geo-press-links';
 import { ProjectCard } from './project-card';
 import type { Locale } from '@/lib/i18n';
 import { geoStack } from './tech-stack';
@@ -27,7 +27,12 @@ const project = {
 export default function AgenticGeo({ locale }: { locale: Locale }) {
   const english = locale === 'en';
   return (
-    <ProjectCard id="agentic-geo" project={project} locale={locale}>
+    <ProjectCard
+      id="agentic-geo"
+      project={project}
+      locale={locale}
+      relatedLinks={<GeoPressLinks locale={locale} />}
+    >
       <div className="space-y-1">
         <p className="text-base font-semibold">{english ? 'AI search optimization across Amorepacific brands' : '아모레퍼시픽 전사 브랜드 AI 검색 최적화 플랫폼'}</p>
         <p className="text-muted-foreground">{jobTitle}</p>
@@ -39,14 +44,9 @@ export default function AgenticGeo({ locale }: { locale: Locale }) {
           <strong className="text-3xl text-primary">+51%</strong>
           <span className="font-medium tabular-nums">{english ? '1,114 → 1,682 monthly visits' : '월평균 1,114건 → 1,682건'}</span>
         </div>
-        <p className="my-2 text-xs leading-relaxed text-muted-foreground">
+        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
           {english ? 'Monthly averages before and after rollout across ChatGPT, Gemini, Claude and Perplexity. ChatGPT referrals alone increased by 54%.' : '도입 전후 ChatGPT, Gemini, Claude, Perplexity 합산 기준으로, 이 중 ChatGPT 유입은 54% 증가했습니다.'}
         </p>
-        <a className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
-          href="https://www.newsworker.co.kr/news/articleView.html?idxno=519165" target="_blank" rel="noopener noreferrer">
-          {english ? 'Newsworker · AESTURA tops AI skincare recommendations (Korean)' : '뉴스워커 · 에스트라, 생성형 AI 스킨케어 추천 1위'}
-          <ExternalLink className="h-3 w-3 shrink-0" />
-        </a>
       </div>
     </ProjectCard>
   );

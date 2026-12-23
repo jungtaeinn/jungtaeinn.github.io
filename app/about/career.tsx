@@ -1,6 +1,7 @@
 import type { Locale } from '@/lib/i18n';
 import Image from 'next/image';
 import Link from 'next/link';
+import { GeoPressLinks } from './geo-press-links';
 
 const companies = [
   {
@@ -43,9 +44,12 @@ export default function Career({ locale }: { locale: Locale }) {
           </ul>
         </div>
       ))}
-      <Link className="block text-sm text-primary hover:underline" href="#agentic-geo">
-        {locale === 'en' ? 'Explore Agentic GEO' : 'Agentic GEO 프로젝트 보기'} →
-      </Link>
+      <div className="space-y-2">
+        <Link className="block text-sm text-primary hover:underline" href="#agentic-geo">
+          {locale === 'en' ? 'Explore Agentic GEO' : 'Agentic GEO 프로젝트 보기'} →
+        </Link>
+        <GeoPressLinks locale={locale} compact />
+      </div>
     </section>
   );
 }
