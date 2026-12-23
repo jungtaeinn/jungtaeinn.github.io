@@ -27,8 +27,9 @@ export default function Home({ locale }: { locale: Locale }) {
   return (
     <>
       <WebSiteStructuredData data={{
+        locale,
         name: 'jungtaeinn.github.io',
-        url: alternates(locale, '/').canonical.replace(/\/$/, ''),
+        url: alternates(locale, '/').canonical,
         description: descriptions[locale],
         author: author[locale],
       }} />

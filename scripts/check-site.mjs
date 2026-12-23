@@ -1,0 +1,33 @@
+// Verify the statically exported pages that crawlers see, without running client JS.
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+
+const origin = 'https://jungtaeinn.github.io';
+const xml = readFileSync('out/sitemap.xml', 'utf8');
+const paths = ['/', '/about/', '/posts/', ...readdirSync('public/posts')
+  .filter(file => file.endsWith('.md'))
+  .map(file => '/posts/' + file.slice(0, -3) + '/')];
+const urls = paths.flatMap(path => [origin + path, origin + '/en' + path]);
+const locations = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+assert.deepEqual(locations.sort(), urls.sort(), 'Missing, duplicate or unexpected sitemap URL');
+
+for (const url of urls) {
+  const path = new URL(url).pathname;
+  const html = readFileSync('out' + path + 'index.html', 'utf8');
+  const ko = path.replace(/^\/en\//, '/');
+  const lang = path === ko ? 'ko' : 'en';
+  assert(html.includes('<html lang="' + lang + '"'), url);
+  assert(html.includes('rel="canonical" href="' + url + '"'), url);
+  for (const [key, route] of Object.entries({ ko, en: '/en' + ko, 'x-default': ko })) {
+    assert(html.includes('hrefLang="' + key + '" href="' + origin + route + '"'), url + ' ' + key);
+  }
+  const data = [...html.matchAll(/<script type="application\/ld\+json">(.+?)<\/script>/gs)]
+    .map(match => JSON.parse(match[1]));
+  const type = { '/': 'WebSite', '/about/': 'ProfilePage', '/posts/': 'CollectionPage' }[ko] ?? 'BlogPosting';
+  assert(data.some(item => item['@type'] === type && item.url === url && item.inLanguage === lang), url + ' ' + type);
+  if (type === 'BlogPosting') assert(data.some(item => item['@type'] === 'BreadcrumbList'), url);
+}
+
+// Keep a plain-text alternative to the XML sitemap for Search Console.
+writeFileSync('out/sitemap.txt', urls.join('\n') + '\n');
+console.log('Verified ' + urls.length + ' bilingual pages and generated sitemap.txt.');

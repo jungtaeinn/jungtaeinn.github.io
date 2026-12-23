@@ -15,11 +15,15 @@ export interface VisitorData {
 
 let cachedPromise: Promise<VisitorData> | null = null;
 
-async function fetchCount(endpoint: string, key: string): Promise<number | null> {
+async function fetchCount(endpoint: 'get' | 'hit', key: string): Promise<number | null> {
   try {
     const res = await fetch(`${COUNTAPI_BASE}/${endpoint}/${key}`, {
       signal: AbortSignal.timeout(5000),
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
     });
+    // CountAPI creates a counter on its first hit.
+    if (endpoint === 'get' && res.status === 404 && (await res.json()).error === 'Key not found') return 0;
     if (!res.ok) return null;
     const data = await res.json();
     const value = parseInt(data.value, 10);
@@ -27,6 +31,34 @@ async function fetchCount(endpoint: string, key: string): Promise<number | null>
   } catch {
     return null;
   }
+}
+
+// The two translations share a slug. Only opening the article increments it.
+const counted = new Set<string>();
+const inFlight = new Map<string, Promise<number | null>>();
+
+export function getPostViews(slug: string, article: boolean): Promise<number | null> {
+  const key = `jungtaeinn-github-io-post-${slug}`;
+  const pending = inFlight.get(key);
+  if (pending) return pending;
+  if (!article) return fetchCount('get', key);
+
+  const task = (async () => {
+    let seen = counted.has(key);
+    try {
+      seen ||= sessionStorage.getItem(key) === '1';
+    } catch { /* Storage may be disabled. Use the in-memory set. */ }
+    if (seen) return fetchCount('get', key);
+
+    const views = await fetchCount('hit', key);
+    if (views !== null) {
+      counted.add(key);
+      try { sessionStorage.setItem(key, '1'); } catch { /* In-memory only. */ }
+    }
+    return views;
+  })();
+  inFlight.set(key, task);
+  return task.finally(() => inFlight.delete(key));
 }
 
 /**

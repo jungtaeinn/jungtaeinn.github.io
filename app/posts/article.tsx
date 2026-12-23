@@ -6,6 +6,7 @@ import { getPostData } from '@/lib/posts';
 import { markdownToHtml } from '@/lib/markdown';
 import { formatDate } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import PostViews from '@/components/blog/post-views';
 import { BlogPostingStructuredData, BreadcrumbStructuredData } from '@/components/seo/structured-data';
 import { Calendar, Tag } from 'lucide-react';
 import Image from 'next/image';
@@ -104,7 +105,7 @@ export default async function Article({ params, locale }: PostPageProps & { loca
         {/* Header */}
         <header className="mb-8 sm:mb-12">
           <div className="space-y-4 sm:space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <time className="inline-flex items-center gap-1" dateTime={post.date}>
                   <Calendar className="h-4 w-4" />
@@ -116,12 +117,10 @@ export default async function Article({ params, locale }: PostPageProps & { loca
                   </time>
                 )}
               </div>
-              {post.category && (
-                <>
-                  <span className="hidden sm:inline">•</span>
-                  <Badge variant="secondary" className="w-fit">{post.category}</Badge>
-                </>
-              )}
+              <div className="flex items-center gap-3">
+                {post.category && <Badge variant="secondary">{post.category}</Badge>}
+                <PostViews slug={slug} locale={locale} article />
+              </div>
             </div>
 
             <h1 className="text-balance text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight !leading-snug [overflow-wrap:anywhere]">

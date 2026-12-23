@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { formatDate } from '@/lib/utils';
 import type { PostSummary } from '@/lib/posts';
+import PostViews from './post-views';
 
 interface PostCardProps {
   post: PostSummary;
@@ -11,7 +12,7 @@ interface PostCardProps {
 
 export default function PostCard({ post, locale }: PostCardProps) {
   return (
-    <article className="group min-w-0">
+    <article className="group min-w-0 [container-type:inline-size]">
       <Link href={localized(locale, `/posts/${post.slug}/`)} className="flex h-full flex-col">
         {/* 커버 이미지 */}
         {post.coverImage && (
@@ -46,9 +47,10 @@ export default function PostCard({ post, locale }: PostCardProps) {
         </p>
 
         {/* 메타 정보 */}
-        <div className="mt-auto flex flex-wrap gap-x-1 items-center justify-between text-xs text-muted-foreground">
-          <span>{author[locale]}</span>
-          <time dateTime={post.date}>{formatDate(post.date, locale, locale === 'en' ? 'short' : 'long')}</time>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          <span className="[@container(max-width:14rem)]:sr-only">{author[locale]}</span>
+          <time dateTime={post.date}>{formatDate(post.date, locale, 'short')}</time>
+          <PostViews slug={post.slug} locale={locale} />
         </div>
       </Link>
     </article>

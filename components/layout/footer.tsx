@@ -1,5 +1,6 @@
 import type { Locale } from '@/lib/i18n';
 import Link from 'next/link';
+import AnalyticsPreferences from '@/components/ui/analytics-preferences';
 import { Github, Mail, Linkedin, Instagram } from 'lucide-react';
 
 export default function Footer({ locale }: { locale: Locale }) {
@@ -49,6 +50,7 @@ export default function Footer({ locale }: { locale: Locale }) {
           <div className="text-sm text-muted-foreground">
             <p>&copy; 2025–{new Date().getFullYear()} Jungtaeinn. All rights reserved.</p>
           </div>
+          <AnalyticsPreferences locale={locale} />
         </div>
       </div>
     </footer>

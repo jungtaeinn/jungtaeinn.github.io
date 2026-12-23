@@ -6,7 +6,7 @@ export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return (['ko', 'en'] as const).flatMap(locale => {
-    const pages = ['/', '/about/', '/posts/'].map(path => ({ path, lastModified: new Date() }));
+    const pages = ['/', '/about/', '/posts/'].map(path => ({ path, lastModified: undefined }));
     const posts = getPostSummaries(locale).map(post => ({
       path: `/posts/${post.slug}/`, lastModified: new Date(post.updated ?? post.date),
     }));

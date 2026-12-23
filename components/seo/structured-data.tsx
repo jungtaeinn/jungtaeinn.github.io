@@ -4,9 +4,18 @@
  */
 
 import { origin, localized, type Locale } from '@/lib/i18n';
-import Script from 'next/script';
+import type { PostSummary } from '@/lib/posts';
+
+// Embed each page’s own graph in the exported HTML, including without JavaScript.
+function JsonLd({ schema }: { schema: object }) {
+  const json = JSON.stringify(schema).replace(/</g, '\\u003c');
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
+}
+
+const personId = origin + '/about/#person';
 
 interface PersonSchema {
+  locale: Locale;
   name: string;
   jobTitle: string;
   description: string;
@@ -38,6 +47,7 @@ interface BlogPostingSchema {
 }
 
 interface WebSiteSchema {
+  locale: Locale;
   name: string;
   url: string;
   description: string;
@@ -50,24 +60,24 @@ interface WebSiteSchema {
 export function PersonStructuredData({ data }: { data: PersonSchema }) {
   const schema = {
     '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: data.name,
-    jobTitle: data.jobTitle,
-    description: data.description,
+    '@type': 'ProfilePage',
     url: data.url,
-    email: data.email,
-    image: data.image,
-    sameAs: data.sameAs,
-    knowsAbout: data.knowsAbout,
+    inLanguage: data.locale,
+    mainEntity: {
+      '@type': 'Person',
+      '@id': personId,
+      name: data.name,
+      jobTitle: data.jobTitle,
+      description: data.description,
+      url: data.url,
+      email: data.email,
+      image: data.image,
+      sameAs: data.sameAs,
+      knowsAbout: data.knowsAbout,
+    },
   };
 
-  return (
-    <Script
-      id="person-structured-data"
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  );
+  return <JsonLd schema={schema} />;
 }
 
 /**
@@ -84,13 +94,7 @@ export function OrganizationStructuredData({ data }: { data: OrganizationSchema 
     sameAs: data.sameAs,
   };
 
-  return (
-    <Script
-      id="organization-structured-data"
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  );
+  return <JsonLd schema={schema} />;
 }
 
 /**
@@ -100,11 +104,14 @@ export function BlogPostingStructuredData({ data }: { data: BlogPostingSchema })
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
+    '@id': data.url + '#article',
+    isPartOf: { '@id': origin + localized(data.locale, '/') + '#website' },
     headline: data.headline,
     inLanguage: data.locale,
     description: data.description,
     author: {
       '@type': 'Person',
+      '@id': personId,
       name: data.author,
       url: origin + localized(data.locale, '/about/'),
     },
@@ -127,13 +134,7 @@ export function BlogPostingStructuredData({ data }: { data: BlogPostingSchema })
     },
   };
 
-  return (
-    <Script
-      id="blog-posting-structured-data"
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  );
+  return <JsonLd schema={schema} />;
 }
 
 /**
@@ -143,31 +144,20 @@ export function WebSiteStructuredData({ data }: { data: WebSiteSchema }) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': data.url + '#website',
+    inLanguage: data.locale,
     name: data.name,
     url: data.url,
     description: data.description,
     author: {
       '@type': 'Person',
+      '@id': personId,
       name: data.author,
-      url: `${data.url}/about`,
-    },
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${data.url}/posts?search={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
+      url: origin + localized(data.locale, '/about/'),
     },
   };
 
-  return (
-    <Script
-      id="website-structured-data"
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  );
+  return <JsonLd schema={schema} />;
 }
 
 /**
@@ -185,11 +175,24 @@ export function BreadcrumbStructuredData({ items }: { items: { name: string; url
     })),
   };
 
-  return (
-    <Script
-      id="breadcrumb-structured-data"
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-    />
-  );
+  return <JsonLd schema={schema} />;
+}
+
+export function ArchiveStructuredData({ locale, posts }: { locale: Locale; posts: PostSummary[] }) {
+  return <JsonLd schema={{
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    url: origin + localized(locale, '/posts/'),
+    inLanguage: locale,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: posts.length,
+      itemListElement: posts.map(({ slug, title }, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: title,
+        url: origin + localized(locale, `/posts/${slug}/`),
+      })),
+    },
+  }} />;
 }

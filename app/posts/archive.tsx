@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import PostArchive from '@/components/blog/post-archive';
+import { ArchiveStructuredData } from '@/components/seo/structured-data';
 import { getPostSummaries } from '@/lib/posts';
 import { alternates, type Locale } from '@/lib/i18n';
 
@@ -15,5 +16,11 @@ export function archiveMetadata(locale: Locale): Metadata {
 }
 
 export default function Archive({ locale }: { locale: Locale }) {
-  return <PostArchive locale={locale} posts={getPostSummaries(locale)} />;
+  const posts = getPostSummaries(locale);
+  return (
+    <>
+      <ArchiveStructuredData locale={locale} posts={posts} />
+      <PostArchive locale={locale} posts={posts} />
+    </>
+  );
 }

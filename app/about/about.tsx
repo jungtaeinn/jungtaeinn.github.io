@@ -39,6 +39,7 @@ export default function About({ locale }: { locale: Locale }) {
     <>
       <PersonStructuredData
         data={{
+          locale,
           name: author[locale],
           jobTitle,
           description: aboutDescription[locale],

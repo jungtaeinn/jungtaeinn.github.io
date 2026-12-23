@@ -19,6 +19,7 @@ export default function PostList({ locale, posts, title, description, showLoadMo
   const postsPerPage = 6;
   const [limit, setLimit] = useState(postsPerPage);
   const displayedPosts = showLoadMore ? posts.slice(0, limit) : posts;
+  const Heading = showLoadMore ? 'h2' : 'h1';
 
   if (posts.length === 0) {
     return (
@@ -33,9 +34,9 @@ export default function PostList({ locale, posts, title, description, showLoadMo
       {(title || description) && (
         <div className="text-center space-y-2">
           {title && (
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            <Heading className="text-2xl sm:text-3xl font-bold tracking-tight">
               {title}
-            </h2>
+            </Heading>
           )}
           {description && (
             <p className="text-sm text-muted-foreground">
