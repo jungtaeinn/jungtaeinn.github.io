@@ -1,4 +1,4 @@
-import { jobTitle } from '@/lib/profile';
+import ProfileHeadline from './profile-headline';
 import Image from 'next/image';
 import type { Locale } from '@/lib/i18n';
 import { Github, Linkedin, Instagram, Mail } from 'lucide-react';
@@ -38,9 +38,9 @@ export default function HeroSection({ locale }: { locale: Locale }) {
         </h1>
 
         {/* 서브타이틀 */}
-        <p className="text-sm text-muted-foreground mb-2 max-w-md mx-auto">
-          {jobTitle}
-        </p>
+        <div className="mb-2">
+          <ProfileHeadline />
+        </div>
 
         {/* 방문자 수 */}
         <div className="mb-4">

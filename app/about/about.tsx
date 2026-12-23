@@ -1,4 +1,5 @@
 import { jobTitle } from '@/lib/profile';
+import ProfileHeadline from '@/components/blog/profile-headline';
 import AgenticGeo from './agentic-geo';
 import Career from './career';
 import { PressCoverage } from './press-links';
@@ -91,7 +92,7 @@ export default function About({ locale }: { locale: Locale }) {
                     />
                   </div>
                   <CardTitle className="text-2xl">JungTaeInn</CardTitle>
-                  <p className="text-sm text-muted-foreground text-balance">{jobTitle}</p>
+                  <ProfileHeadline />
                 </CardHeader>
                 <details className="peer lg:hidden">
                   <summary className="cursor-pointer px-6 pb-5 text-center text-sm text-primary">{locale === 'en' ? 'Career · Press · Skills · Education · Contact' : '경력 · 언론 보도 · 기술 스택 · 학력 · 연락처'}</summary>

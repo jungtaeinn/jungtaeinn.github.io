@@ -1,1 +1,2 @@
-export const jobTitle = 'Applied AI Engineer | Project Manager';
+export const roles = ['Applied AI Engineer', 'Project Manager'] as const;
+export const jobTitle = roles.join(' | ');
