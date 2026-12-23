@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
 const origin = 'https://jungtaeinn.github.io';
+const robots = readFileSync('out/robots.txt', 'utf8');
+assert(!/^Host:/im.test(robots), 'Google ignores Host directives in robots.txt');
+assert(robots.split(/\r?\n/).includes('Sitemap: ' + origin + '/sitemap.xml'), 'Missing sitemap in robots.txt');
+assert(!/^Disallow:\s*\/(?:\s*$|sitemap|_next)/im.test(robots), 'Check crawler restrictions in robots.txt');
 const xml = readFileSync('out/sitemap.xml', 'utf8');
 const paths = ['/', '/about/', '/posts/', ...readdirSync('public/posts')
   .filter(file => file.endsWith('.md'))
@@ -16,6 +20,13 @@ for (const url of urls) {
   const html = readFileSync('out' + path + 'index.html', 'utf8');
   const ko = path.replace(/^\/en\//, '/');
   const lang = path === ko ? 'ko' : 'en';
+  // A crawler should reach every article through normal links even without a sitemap or JS.
+  if (ko === '/' || ko === '/posts/') {
+    const links = new Set([...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)].map(match => match[1]));
+    const prefix = lang === 'en' ? '/en' : '';
+    const targets = ko === '/' ? ['/about/', '/posts/'] : paths.filter(p => p.startsWith('/posts/') && p !== '/posts/');
+    for (const target of targets) assert(links.has(prefix + target), url + ' missing link to ' + prefix + target);
+  }
   assert(html.includes('<html lang="' + lang + '"'), url);
   assert(html.includes('rel="canonical" href="' + url + '"'), url);
   for (const [key, route] of Object.entries({ ko, en: '/en' + ko, 'x-default': ko })) {

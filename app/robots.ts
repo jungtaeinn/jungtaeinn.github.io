@@ -1,4 +1,5 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+import { origin } from '@/lib/i18n';
 
 /**
  * Robots.txt 설정
@@ -8,12 +9,9 @@ import { MetadataRoute } from 'next';
 export const dynamic = 'force-static';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = 'https://jungtaeinn.github.io';
-
   return {
     rules: { userAgent: '*', allow: '/', disallow: '/api/' },
-    sitemap: `${baseUrl}/sitemap.xml`,
-    host: baseUrl,
+    sitemap: `${origin}/sitemap.xml`,
   };
 }
 
