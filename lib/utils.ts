@@ -1,3 +1,4 @@
+import type { Locale } from './i18n';
 import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
 
@@ -26,9 +27,9 @@ export function cn(...inputs: ClassValue[]) {
  * // 결과: "2024년 1월 15일"
  * ```
  */
-export function formatDate(dateString: string): string {
+export function formatDate(dateString: string, locale: Locale = 'ko'): string {
   const date = new Date(dateString);
-  return date.toLocaleDateString('ko-KR', {
+  return date.toLocaleDateString(locale === 'ko' ? 'ko-KR' : 'en-US', {
     timeZone: 'Asia/Seoul',
     year: 'numeric',
     month: 'long',

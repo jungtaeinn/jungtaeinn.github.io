@@ -1,0 +1,728 @@
+{
+  "amorepacific": [
+    {
+      "title": {
+        "ko": "RAG 기반 코드리뷰 AI 에이전트 설계 및 개발",
+        "en": "Building a RAG code review agent"
+      },
+      "date": "Feb 2026",
+      "badge": "Team: 1 Member",
+      "stack": [
+        "TypeScript",
+        "Azure OpenAI (GPT-5)",
+        "Qdrant",
+        "Cohere Rerank",
+        "Zod",
+        "n8n",
+        "Docker",
+        "GitLab API",
+        "Vite",
+        "pino"
+      ],
+      "achievements": {
+        "ko": [
+          "RAG(Retrieval-Augmented Generation) 파이프라인 기반 AI 코드리뷰 에이전트를 설계·개발하여, MR 변경사항에 프로젝트 컨텍스트를 결합한 고품질 AI 자동 리뷰 시스템 구축",
+          "Qdrant Hybrid Search(Dense 임베딩 + TF-IDF Sparse) + RRF 퓨전 + Cohere Rerank 4단계 검색·재순위 파이프라인으로, 프로젝트 규칙·가이드 문서에서 변경사항과 가장 관련도 높은 컨텍스트를 정밀 추출",
+          "적응형 청킹 엔진 설계 — Markdown(헤딩 기반), Code(함수·export 단위), HTML(구조 기반) 등 문서 유형별 최적 분할 전략을 적용하여 RAG 검색 정확도 극대화",
+          "Diff 파싱 시 변경 라인 ±50줄의 주변 코드를 함께 수집하여, AI가 변경 맥락을 충분히 이해한 상태에서 리뷰를 생성하도록 컨텍스트 윈도우 최적화",
+          "GPT-5 JSON Mode + Zod 스키마 검증으로 severity(critical~nitpick) × category(memory-leak, performance, security 등) 구조화된 리뷰 결과를 생성하고, GitLab MR 요약 코멘트 + 인라인 코멘트로 자동 작성",
+          "전략 패턴 기반 Reranking 폴백 설계 — Cohere Rerank 장애 시 LLM Rerank로 자동 전환하여 서비스 안정성 확보, Azure OpenAI 429 에러 대응 지수 백오프 재시도 로직 구현",
+          "CLI(Commander.js) · 프로그래매틱 API · n8n 워크플로우 · Express API 서버 등 4가지 실행 인터페이스를 지원하는 다중 통합 아키텍처 설계",
+          "n8n 웹훅 기반 자동화 워크플로우 구축 — GitLab MR 생성/업데이트 이벤트 수신 시 Draft MR·봇 루프 필터링 후 자동 코드리뷰 실행",
+          "Turborepo 모노레포 내 독립 패키지(@support/code-review-agent)로 설계하여 ESM/CJS 듀얼 빌드 지원 및 타 프로젝트 재사용성 확보"
+        ],
+        "en": [
+          "Built a review pipeline that reads merge request diffs alongside project conventions.",
+          "Combined dense embeddings and sparse TF-IDF retrieval in Qdrant with reciprocal rank fusion and Cohere Rerank.",
+          "Split Markdown at headings, code at functions and exports, and HTML at structural boundaries.",
+          "Included up to 50 lines on either side of a change to preserve context.",
+          "Validated GPT-5 JSON responses with Zod and posted severity and category findings as GitLab summaries and inline comments.",
+          "Fell back to LLM reranking when Cohere was unavailable and added exponential backoff for Azure OpenAI rate limits.",
+          "Exposed the reviewer through a CLI, library, n8n workflow and Express API.",
+          "Filtered draft requests and bot events from GitLab webhooks.",
+          "Shipped @support/code-review-agent as an independent ESM and CommonJS package."
+        ]
+      },
+      "post": "ai-code-review-agent-rag-pipeline"
+    },
+    {
+      "title": {
+        "ko": "라벨 기반 브랜치 배포전략 설계 및 구축",
+        "en": "Label-driven deployments"
+      },
+      "date": "Feb 2026",
+      "badge": "Team: 1 Member",
+      "stack": [
+        "GitLab CI/CD",
+        "Shell Script",
+        "n8n",
+        "Power Automate",
+        "Docker"
+      ],
+      "achievements": {
+        "ko": [
+          "MR 라벨 기반 배포 파이프라인 설계 및 구현으로, 기존 하나의 기능 배포에 MR 3~4개 필요하던 프로세스를 MR 1개 + 라벨 방식으로 개선",
+          "라벨 토글 기반의 선언적 배포 전략 도입으로, 라벨 부착/제거만으로 develop·staging 환경의 배포 스코프를 유연하게 재구성할 수 있는 동적 브랜치 오케스트레이션 체계 구현",
+          "통합 브랜치 자동조립 시스템 구현: deploy::develop, deploy::stage, deploy::ready 라벨이 부착된 MR들을 대상으로 master 기반 일회용 통합 브랜치를 자동 생성하는 Shell Script 개발",
+          "라벨 단위의 배포 스코프 관리로 환경별(개발/스테이지/운영) 독립적 배포 제어 구현 및 배포 충돌 리스크 최소화",
+          "n8n 배포 알림 워크플로우 구축 — 운영 배포 시 CI에서 n8n 웹훅을 호출하여 Feature/Fix 비율 분석, MR 목록 분류, 충돌 정보를 카드 형태로 제공하는 배포 리포트를 Teams 자동 전송",
+          "기존 수작업 기반 배포 프로세스를 자동화하여 배포 리드타임 단축 및 휴먼 에러 제거"
+        ],
+        "en": [
+          "Reduced a feature release from three or four merge requests to one labeled MR.",
+          "Let developers change the development and staging release scope by adding or removing labels.",
+          "Built a shell script that assembles temporary branches from master for deploy::develop, deploy::stage and deploy::ready.",
+          "Kept the scope of each environment independent to reduce collisions.",
+          "Sent release reports to Teams through n8n with the feature and fix split, grouped MRs and conflicts.",
+          "Automated manual steps to shorten releases and avoid operator errors."
+        ]
+      }
+    },
+    {
+      "title": {
+        "ko": "GEO 전사 플랫폼 아키텍처 설계 및 구축",
+        "en": "A shared GEO platform for Amorepacific brands"
+      },
+      "date": "Dec 2025 - Feb 2026",
+      "badge": "Team: 3 Members",
+      "stack": [
+        "React",
+        "Next.js",
+        "TypeScript",
+        "Schema.org",
+        "AI Automation",
+        "Python",
+        "E-E-A-T",
+        "CEP",
+        "SEO",
+        "GEO"
+      ],
+      "achievements": {
+        "ko": [
+          "E-E-A-T(Experience, Expertise, Authoritativeness, Trustworthiness)와 CEP(Creator Economy Platform) 원칙 기반 고품질 GEO BestPractice 구성",
+          "고객 리뷰 데이터 키워드 분석을 통한 객관적 정보 기반 GEO 컨텐츠 자동 생성 시스템 구축",
+          "Schema.org 구조화 데이터를 활용한 기술적 접근으로 AI 검색 엔진 최적화 구현",
+          "AI 프롬프트 기반 자동화 시스템으로 상품/이벤트/FAQ 정보에 대한 GEO 컨텐츠 자동 생성",
+          "BestPractice와 AI 프롬프트를 기술자산화하여 버저닝 관리로 유지보수성 확보 및 품질 업그레이드 체계 구축",
+          "전사 플랫폼 확대를 위한 확장 가능한 아키텍처 설계로 타 브랜드 적용 시 유지보수성 확보",
+          "단순 상품정보 API 조합 방식 대신 고품질 GEO 컨텐츠 구성으로 AI 검색 엔진 인용 및 유입 최적화 달성"
+        ],
+        "en": [
+          "Defined reusable content standards based on E-E-A-T and CEP.",
+          "Used review keywords to generate content grounded in customer feedback.",
+          "Published structured data with Schema.org.",
+          "Automated product, event and FAQ content with prompts.",
+          "Versioned prompts and reference examples together.",
+          "Designed shared infrastructure for additional brands.",
+          "Enriched product API data with page-specific information to improve citations and referrals."
+        ]
+      },
+      "href": "/posts/geo-platform-architecture/"
+    },
+    {
+      "title": {
+        "ko": "OpenAI Apps SDK 아모레몰 앱 설계 및 구축",
+        "en": "Amore Mall in ChatGPT"
+      },
+      "date": "Nov 2025",
+      "badge": "Team: 2 Members",
+      "stack": [
+        "React 19",
+        "TypeScript",
+        "Vite",
+        "Tailwind CSS",
+        "Python",
+        "FastMCP",
+        "FastAPI",
+        "Pydantic",
+        "OpenAI Apps SDK",
+        "ACP"
+      ],
+      "achievements": {
+        "ko": [
+          "OpenAI Apps SDK(ChatGPT 연동) 기반 아모레몰 상품 추천/검색 프로토타입 설계 및 구축",
+          "MCP(Model Context Protocol) 기반 서버 구현으로 ChatGPT와 실시간 데이터 통신 구현",
+          "React 19 + Vite 기반 Widget 컴포넌트 개발 (ProductCarousel, ProductCard, CartSummary)",
+          "FastMCP + FastAPI 기반 MCP 서버 구현으로 상품 검색/조회/추천 Tool 제공",
+          "ChatGPT 대화 컨텍스트 내 아모레몰 상품 정보 자연어 기반 조회 기능 구현",
+          "개발/운영 환경 분리를 위한 Mock 데이터 시스템 및 OpenAI Bridge Hook 설계"
+        ],
+        "en": [
+          "Built a product search and recommendation prototype with the OpenAI Apps SDK.",
+          "Connected live data to ChatGPT through MCP.",
+          "Developed ProductCarousel, ProductCard and CartSummary widgets with React 19 and Vite.",
+          "Implemented search, detail and recommendation tools with FastMCP and FastAPI.",
+          "Supported natural-language queries within ChatGPT conversations.",
+          "Created mock data and a bridge hook for local and production environments."
+        ]
+      },
+      "href": "/posts/amoremall-in-sdk-chatgpt-apps/"
+    },
+    {
+      "title": {
+        "ko": "코어 패키지 라이브러리 시스템 설계 및 구축",
+        "en": "Shared frontend libraries"
+      },
+      "date": "Oct 2025 - Nov 2025",
+      "badge": "Team: 2 Members",
+      "stack": [
+        "Turborepo",
+        "React 19",
+        "Next.js 15",
+        "TypeScript",
+        "JavaScript",
+        "Pnpm",
+        "Changesets",
+        "Storybook",
+        "Docusaurus",
+        "Jest",
+        "Playwright"
+      ],
+      "achievements": {
+        "ko": [
+          "아모레퍼시픽 프론트엔드 전반에 활용 가능한 엔터프라이즈급 코어 라이브러리 10개 이상 설계 및 구축",
+          "코어 라이브러리 중앙 관리를 통한 내부/외주팀 코드 품질 표준화 및 일관성 확보",
+          "Changesets 기반 시멘틱 버저닝 시스템 구축으로 안정적인 패키지 배포 및 의존성 관리 자동화",
+          "패키지 버전 히스토리 자동 추적 및 변경 로그 자동 생성으로 투명한 릴리즈 관리",
+          "도메인별 패키지 네임스페이스 전략 수립(@amoremall, @amorestore... 등: 비즈니스 도메인, @support: 범용 공통)",
+          "사내 저장소(Nexus)에 코어 라이브러리 패키징 및 배포 파이프라인 구축으로 내부 시스템 간 코어 모듈 재사용성 극대화",
+          "@amoremall/ui-framework: Radix UI + Motion 기반 재사용 가능한 디자인 시스템",
+          "@amoremall/native-bridge: Android/iOS WebView 브릿지 통합 라이브러리 (201개 단위 테스트, 5가지 통신 패턴 표준화)",
+          "@amoremall/eslint-config, @amoremall/typescript-config 등 아모레몰 내 공통 개발 환경 설정 패키지 표준화",
+          "트리셰이킹 지원 ESM/CJS 듀얼 패키지 시스템으로 번들 크기 최적화 및 범용성 확보"
+        ],
+        "en": [
+          "Built more than ten shared libraries for Amorepacific frontend teams.",
+          "Standardized development practices for internal and partner teams.",
+          "Automated semantic versioning and dependency updates with Changesets.",
+          "Generated package histories and changelogs.",
+          "Separated domain packages such as @amoremall and @amorestore from shared @support utilities.",
+          "Published reusable modules to an internal Nexus registry.",
+          "Built a design system with Radix UI and Motion.",
+          "Unified Android and iOS WebView communication across five patterns, covered by 201 unit tests.",
+          "Published common ESLint and TypeScript configurations.",
+          "Shipped tree-shakable ESM and CommonJS packages."
+        ]
+      }
+    },
+    {
+      "title": {
+        "ko": "Turborepo 기반 아모레몰 서비스 페이지 개발",
+        "en": "Amore Mall service pages in Turborepo"
+      },
+      "date": "May 2025 - Nov 2025",
+      "badge": "AI Automation",
+      "stack": [
+        "Turborepo",
+        "React 19",
+        "Next.js 15",
+        "TypeScript",
+        "Figma MCP",
+        "AI Automation",
+        "Tailwind",
+        "Storybook",
+        "Docusaurus"
+      ],
+      "achievements": {
+        "ko": [
+          "Turborepo 기반 아모레몰 내 고객센터/공지사항/공지사항상세 페이지 개발 및 랜딩",
+          "Figma MCP를 활용한 디자인 자동 생성으로 일관성 있는 UI/UX 구현",
+          "AI 기반 커밋 메시지 자동 생성으로 개발 프로세스 효율성 향상",
+          "AI 기반 Merge Request 자동 생성 및 코드 리뷰 프로세스 자동화",
+          "FCP, LCP, CLS, INP 최적화 및 성능 최적화",
+          "다양한 캐싱(TanStack, Next.js 등)을 통한 페이지 간 원활한 전환 및 사용자 경험 최적화"
+        ],
+        "en": [
+          "Delivered the help center and notice list and detail pages.",
+          "Used Figma MCP to translate designs into consistent UI.",
+          "Generated commit messages with AI.",
+          "Automated merge request creation and code review.",
+          "Optimized FCP, LCP, CLS and INP.",
+          "Combined TanStack and Next.js caching for smoother navigation."
+        ]
+      }
+    },
+    {
+      "title": {
+        "ko": "Turborepo 기반 모노레포 아키텍처 구축",
+        "en": "Turborepo monorepo architecture"
+      },
+      "date": "Dec 2024 - Apr 2025",
+      "badge": "Team: 4 Members",
+      "stack": [
+        "Turborepo",
+        "React 19",
+        "Next.js 15",
+        "TypeScript",
+        "React-Query",
+        "Zustand",
+        "Tailwind",
+        "Storybook",
+        "Docker"
+      ],
+      "achievements": {
+        "ko": [
+          "아모레퍼시픽 통합 플랫폼을 위한 확장 가능한 모노레포 아키텍처 설계 및 구축",
+          "패키징화를 통한 코어 플랫폼 형태의 라이브러리 관리 체계 구축",
+          "Docusaurus 기반 공식 문서화로 체계적인 코드 구성 및 개발 가이드 제공",
+          "빌드 속도 최적화 및 멀티 프로젝트 관리 효율성 향상",
+          "핵심 패키지와 서비스 코드 분리로 유지보수성 개선",
+          "디커플드 아키텍처를 통한 내부팀과 외주팀 간 협업 효율성 증대",
+          "FCP, LCP, CLS, INP 성능 최적화 및 다양한 캐싱 전략을 통한 사용자 경험 향상",
+          "Storybook 기반 컴포넌트 문서화로 코드-문서 자동화 구성 및 유지보수성 개선"
+        ],
+        "en": [
+          "Designed a shared monorepo for Amorepacific services.",
+          "Packaged platform libraries for reuse.",
+          "Published developer guides with Docusaurus.",
+          "Optimized builds across multiple applications.",
+          "Separated service code from shared packages.",
+          "Decoupled work across internal and partner teams.",
+          "Improved web vitals and caching.",
+          "Kept component documentation close to the code with Storybook."
+        ]
+      },
+      "href": "/FE_NEXT_GEN_PRJ_2025_KR_1.3.pdf",
+      "post": "frontend-architecture-turborepo"
+    },
+    {
+      "title": {
+        "ko": "Datadog 컨퍼런스 발표",
+        "en": "Speaking at Datadog Live Seoul"
+      },
+      "date": "Nov 2024",
+      "badge": "Conference",
+      "stack": [],
+      "achievements": {
+        "ko": [
+          "DATADOG LIVE Seoul 2024 컨퍼런스에서 기술 발표 (그랜드 인터컨티넨탈 서울 파르나스)",
+          "아모레몰의 로그 분석 도구 도입 전략 및 상세 구현 사례 공유"
+        ],
+        "en": [
+          "Presented at Datadog Live Seoul 2024 at the Grand InterContinental Seoul Parnas.",
+          "Shared how Amore Mall selected and implemented its observability tools."
+        ]
+      },
+      "href": "https://www.linkedin.com/posts/jungtaeinn5493_datadogabrliveabrseoul2024-datadog-amorepacific-activity-7246069209447686144-T0E1",
+      "post": "datadog-live-seoul-2024"
+    },
+    {
+      "title": {
+        "ko": "프론트엔드 파트 리드",
+        "en": "Frontend team lead"
+      },
+      "date": "Apr 2023 - Mar 2024",
+      "badge": "Team: 9 Members",
+      "stack": [],
+      "achievements": {
+        "ko": [
+          "핵심 프론트엔드 인프라 관리 및 미래 전략 수립 (Datadog 통합 등)",
+          "운영 프로세스 표준화 및 기술 문서화 체계 구축",
+          "Merge Request 템플릿 프로세스 도입으로 배포 관리 효율성 향상",
+          "백엔드, 기획, 비즈니스, AI 팀과의 크로스 펑셔널 커뮤니케이션 조율"
+        ],
+        "en": [
+          "Owned infrastructure planning and the Datadog integration strategy.",
+          "Standardized operations and documentation.",
+          "Introduced MR templates to simplify release coordination.",
+          "Coordinated backend, planning, business and AI teams."
+        ]
+      }
+    },
+    {
+      "title": {
+        "ko": "커머스 커뮤니티 플랫폼 개발",
+        "en": "Social commerce platform"
+      },
+      "date": "Feb 2023 - Jul 2023",
+      "badge": "Team: 8 Members",
+      "stack": [
+        "React.js",
+        "Next.js",
+        "TypeScript",
+        "Redux"
+      ],
+      "achievements": {
+        "ko": [
+          "Instagram/Pinterest 스타일의 커머스 커뮤니티 플랫폼 개발",
+          "무한 스크롤 및 뒤로가기 네비게이션 성능 최적화",
+          "프론트엔드/백엔드 개발 일정 관리 및 조율"
+        ],
+        "en": [
+          "Built a visual shopping community inspired by Instagram and Pinterest.",
+          "Optimized infinite scrolling and back navigation.",
+          "Coordinated frontend and backend schedules."
+        ]
+      }
+    },
+    {
+      "title": {
+        "ko": "로그 분석 도구 전략 수립",
+        "en": "Logging strategy"
+      },
+      "date": "Oct 2022 - Mar 2024",
+      "badge": "Team: 7 Members",
+      "stack": [
+        "Datadog",
+        "Splunk",
+        "Sentry"
+      ],
+      "achievements": {
+        "ko": [
+          "분산된 로깅 도구 분석 및 비용 중복 문제 식별",
+          "Datadog 도입을 위한 단계별 전략 문서 개발",
+          "체계적인 로그 운영 프로세스에 대한 기술 블로그 포스팅"
+        ],
+        "en": [
+          "Identified overlapping logging tools and costs.",
+          "Wrote a phased Datadog adoption plan.",
+          "Published a technical article on logging operations."
+        ]
+      },
+      "href": "https://tech.apddev.com/2024/04/19/amoremall-logger/"
+    },
+    {
+      "title": {
+        "ko": "상품 페이지 개발 및 운영",
+        "en": "Product page development and operations"
+      },
+      "date": "Apr 2021 - Dec 2024",
+      "badge": "Performance Focus",
+      "stack": [
+        "React.js",
+        "Next.js",
+        "TypeScript",
+        "Redux"
+      ],
+      "achievements": {
+        "ko": [
+          "레거시 시스템에서 모던 React 스택으로 마이그레이션",
+          "단계별 성능 최적화 및 현대화 작업 수행",
+          "체계적인 로깅을 통한 CS 응답 시간 개선"
+        ],
+        "en": [
+          "Migrated a legacy product page to React.",
+          "Rolled out performance improvements in stages.",
+          "Used structured logs to shorten customer support response times."
+        ]
+      }
+    },
+    {
+      "title": {
+        "ko": "상품상세 페이지 성능 최적화 2차",
+        "en": "Product page performance, phase two"
+      },
+      "date": "May 2022 - Sep 2022",
+      "badge": "Performance Focus",
+      "stack": [],
+      "achievements": {
+        "ko": [
+          "페이지 로드 시간: 1.2초 → 0.567초 (53% 개선)",
+          "API 응답 시간: 0.578초 → 0.224초 (61% 개선)",
+          "React 메모이제이션을 활용한 전체 프론트엔드 리팩토링",
+          "백엔드팀과의 협업을 통한 API 인터페이스 최적화"
+        ],
+        "en": [
+          "Reduced page load time from 1.2 to 0.567 seconds (53%).",
+          "Reduced API response time from 0.578 to 0.224 seconds (61%).",
+          "Refactored the frontend with React memoization.",
+          "Worked with backend engineers to streamline API contracts."
+        ]
+      }
+    },
+    {
+      "title": {
+        "ko": "PC/모바일 통합 프로젝트",
+        "en": "Unifying desktop and mobile"
+      },
+      "date": "Mar 2022 - Jul 2022",
+      "badge": "Team: 80 Members",
+      "stack": [],
+      "achievements": {
+        "ko": [
+          "분리된 PC/모바일 서비스를 단일 반응형 플랫폼으로 통합",
+          "배포 효율성 및 장애 대응 시간 개선",
+          "사용자 피드백 기반 디바이스별 UI/UX 최적화"
+        ],
+        "en": [
+          "Combined two storefronts into one responsive platform.",
+          "Streamlined deployment and incident response.",
+          "Refined layouts for each device using customer feedback."
+        ]
+      }
+    },
+    {
+      "title": {
+        "ko": "O2O 예약 서비스 개발",
+        "en": "Online reservations for in-store services"
+      },
+      "date": "Oct 2021 - Mar 2022",
+      "badge": "Team: 16 Members",
+      "stack": [],
+      "achievements": {
+        "ko": [
+          "아모레몰 최초 O2O 서비스 구현",
+          "예약 상세/예약하기/완료 페이지 개발",
+          "백엔드팀과의 협업을 통한 방어 로직 및 트랜잭션 처리 구현"
+        ],
+        "en": [
+          "Delivered Amore Mall’s first online-to-offline service.",
+          "Built the details, booking and confirmation pages.",
+          "Implemented transaction handling and safeguards with backend engineers."
+        ]
+      }
+    },
+    {
+      "title": {
+        "ko": "아모레몰 그랜드 오픈",
+        "en": "Amore Mall launch"
+      },
+      "date": "Jan 2021 - Sep 2021",
+      "badge": "Team: 80 Members",
+      "stack": [],
+      "achievements": {
+        "ko": [
+          "전체 서비스 영역의 UI/UX 완전 리뉴얼",
+          "컴포넌트 모듈화 및 체계적인 아키텍처 구축",
+          "대규모 프로젝트 런칭 및 장애 대응 경험"
+        ],
+        "en": [
+          "Redesigned the shopping experience across the service.",
+          "Organized the UI into reusable components.",
+          "Supported the launch and handled production incidents."
+        ]
+      }
+    },
+    {
+      "title": {
+        "ko": "기술 스택 마이그레이션",
+        "en": "Migrating the frontend stack"
+      },
+      "date": "May 2021 - Jun 2021",
+      "badge": "Team: 4 Members",
+      "stack": [],
+      "achievements": {
+        "ko": [
+          "MobX에서 Redux로 마이그레이션하여 스토어 초기화 문제 해결",
+          "Styled-Components를 CSS로 교체하여 확장성 개선",
+          "상태 관리 라이브러리 트레이드오프에 대한 실무 경험 습득"
+        ],
+        "en": [
+          "Moved from MobX to Redux to resolve store initialization issues.",
+          "Replaced styled-components with CSS to improve extensibility.",
+          "Evaluated state management trade-offs in production."
+        ]
+      }
+    },
+    {
+      "title": {
+        "ko": "React 프론트엔드 구축",
+        "en": "Establishing the React frontend"
+      },
+      "date": "Jul 2020 - Dec 2020",
+      "badge": "Team: 2 Members",
+      "stack": [
+        "React.js",
+        "Next.js",
+        "TypeScript",
+        "MobX"
+      ],
+      "achievements": {
+        "ko": [
+          "창립 프론트엔드 엔지니어로서 초기 React/Next.js 환경 구축",
+          "아키텍처 설계 및 레거시 Java 시스템과의 통합",
+          "점진적 현대화 전략의 기반 마련"
+        ],
+        "en": [
+          "Set up the initial React and Next.js environment as a founding frontend engineer.",
+          "Designed integration with the existing Java system.",
+          "Established a gradual modernization path."
+        ]
+      }
+    }
+  ],
+  "gsitm": [
+    {
+      "title": {
+        "ko": "GS홈쇼핑 상품페이지 Vue.js 이관개발",
+        "en": "Migrating GS Home Shopping product pages to Vue.js"
+      },
+      "date": "May 2019 - Jun 2020",
+      "badge": "Frontend Lead",
+      "stack": [
+        "Vue.js",
+        "JavaScript",
+        "jQuery",
+        "Dust.js",
+        "Eclipse",
+        "ES5"
+      ],
+      "achievements": {
+        "ko": [
+          "페이지 진입속도 2.7초 → 1.5초로 44% 개선",
+          "기존 서버 렌더링 기반 Dust.js 제거 및 Vue.js 도입",
+          "Vue CDN 방식 채택으로 Eclipse/ES5 환경에서 개발",
+          "SPA(Single Page Application) 설계 및 하이브리드 방식 적용",
+          "Agile 방식 수용으로 단계별 안정적 서비스 적용"
+        ],
+        "en": [
+          "Cut load time by 44%, from 2.7 to 1.5 seconds.",
+          "Replaced server-rendered Dust.js templates with Vue.js.",
+          "Loaded Vue from a CDN in an Eclipse and ES5 environment.",
+          "Introduced a hybrid single-page architecture.",
+          "Rolled out changes in small, iterative releases."
+        ]
+      }
+    },
+    {
+      "title": {
+        "ko": "GS홈쇼핑 상품페이지 운영",
+        "en": "GS Home Shopping product pages"
+      },
+      "date": "Jan 2019 - Jun 2020",
+      "badge": "Full Stack Developer",
+      "stack": [
+        "Vue.js",
+        "JavaScript",
+        "jQuery",
+        "Java",
+        "Oracle DB",
+        "Apptimize"
+      ],
+      "achievements": {
+        "ko": [
+          "2019년 기준 현업 요구사항 서비스 80개 개발/운영",
+          "Apptimize Library를 통한 A/B 테스트 기능 개발",
+          "Vue.js 도입으로 프론트엔드/백엔드 속도 개선",
+          "상품 페이지 동선 개선 및 고객서비스 트랜드 지표 관리",
+          "보안 취약점 개선 및 방어로직 개발/운영"
+        ],
+        "en": [
+          "Delivered and maintained 80 business requests in 2019.",
+          "Built A/B tests with Apptimize.",
+          "Improved frontend and backend workflows with Vue.js.",
+          "Refined shopping paths and monitored customer service trends.",
+          "Maintained application safeguards and addressed security issues."
+        ]
+      }
+    },
+    {
+      "title": {
+        "ko": "GS홈쇼핑 외부API 연동 프로젝트",
+        "en": "Third-party API integrations"
+      },
+      "date": "Mar 2019 - Jun 2019",
+      "badge": "API Integration",
+      "stack": [
+        "Ajax",
+        "JavaScript",
+        "jQuery",
+        "Java",
+        "Pixlee API",
+        "Brightcove API",
+        "PLYR API"
+      ],
+      "achievements": {
+        "ko": [
+          "상품 페이지 내 동영상/라이브 최신 시스템 적용",
+          "Pixlee API를 통한 Instagram 연동 서비스 개발",
+          "Brightcove/PLYR API를 활용한 동영상 및 라이브 API 연동",
+          "추천 이미지 검색 API 및 Apptimize A/B 테스트 라이브러리 적용",
+          "다양한 고객 서비스 제공 및 트랜드 조사 지표 관리"
+        ],
+        "en": [
+          "Updated video and live shopping on product pages.",
+          "Integrated Instagram through Pixlee.",
+          "Connected Brightcove and Plyr for video and live streams.",
+          "Integrated image recommendations and Apptimize experiments.",
+          "Tracked customer behavior across services."
+        ]
+      }
+    },
+    {
+      "title": {
+        "ko": "GS홈쇼핑 관리도구 운영",
+        "en": "Merchandising tools"
+      },
+      "date": "Jan 2017 - Dec 2018",
+      "badge": "Full Stack Developer",
+      "stack": [
+        "JavaScript",
+        "jQuery",
+        "Java",
+        "Oracle DB",
+        "MySQL"
+      ],
+      "achievements": {
+        "ko": [
+          "상품/딜/기획전/이벤트/방송 관리도구 페이지 개발/운영",
+          "상품MD 및 협력사 고객 응대 및 장애 대응",
+          "서비스 지식자산화 정리 및 보안 취약점 개선",
+          "Frontend/Backend 중간 허브 역할 수행"
+        ],
+        "en": [
+          "Maintained product, deal, promotion, event and broadcast tools.",
+          "Supported merchandisers and partners during incidents.",
+          "Documented operations and addressed security issues.",
+          "Coordinated frontend and backend work."
+        ]
+      }
+    },
+    {
+      "title": {
+        "ko": "GS홈쇼핑 여행딜 API 개발",
+        "en": "Travel deals API"
+      },
+      "date": "May 2018 - Nov 2018",
+      "badge": "API Developer",
+      "stack": [
+        "JavaScript",
+        "jQuery",
+        "Java",
+        "API Development"
+      ],
+      "achievements": {
+        "ko": [
+          "여행상품 생성 자동화로 월 5억원 매출 추가 달성",
+          "MD 수동 생성 시스템을 자동화 시스템으로 개선",
+          "여행상품 생성 로직 기반 자동화 API 개발",
+          "서비스 운영 효율성 대폭 향상"
+        ],
+        "en": [
+          "Automated travel listings, contributing KRW 500 million in additional monthly sales.",
+          "Replaced manual listing creation for merchandisers.",
+          "Built an API around travel product creation rules.",
+          "Reduced repetitive work for operations teams."
+        ]
+      }
+    },
+    {
+      "title": {
+        "ko": "GS홈쇼핑 위드넷 개선 프로젝트",
+        "en": "Withnet partner portal"
+      },
+      "date": "Jan 2016 - Dec 2016",
+      "badge": "Backend Developer",
+      "stack": [
+        "JavaScript",
+        "jQuery",
+        "Java",
+        "Legacy System"
+      ],
+      "achievements": {
+        "ko": [
+          "노후화된 협력사 시스템 개선 및 보안 취약점 개선",
+          "Java 기반 Backend 페이지 소스 Refactoring 개발",
+          "신규 팝업 페이지 개발",
+          "첫 번째 풀스택 개발 프로젝트 경험"
+        ],
+        "en": [
+          "Modernized a legacy partner system and fixed security issues.",
+          "Refactored Java backend pages.",
+          "Delivered new pop-up screens.",
+          "Completed my first full-stack project."
+        ]
+      }
+    }
+  ]
+}

@@ -63,6 +63,84 @@
 @layer components {
   .prose-custom {
     @apply prose prose-slate max-w-none dark:prose-invert;
+    font-size: clamp(1rem, 1.5vw, 1.075rem);
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+  }
+
+  :lang(ko):is(.project-card, .prose-custom, article h1, article h3) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  .prose-custom :is(h2,h3,h4) {
+    @apply tracking-tight text-foreground;
+    text-wrap: pretty;
+    line-height: 1.45;
+    scroll-margin-top: 5rem;
+  }
+
+  .prose-custom > :is(h2,h3) {
+    @apply mt-12 mb-5 border-b pb-3 text-xl sm:text-2xl;
+  }
+
+  .prose-custom > :first-child {
+    margin-top: 0;
+  }
+
+  .prose-custom blockquote {
+    @apply rounded-r-xl border-primary bg-muted/60 px-5 py-1 text-foreground not-italic;
+    quotes: none;
+  }
+
+  .prose-custom :is(img, video) {
+    @apply mx-auto rounded-xl border;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .prose-custom figcaption {
+    @apply text-center text-sm text-muted-foreground;
+  }
+
+  .prose-custom pre {
+    @apply rounded-xl border bg-slate-950 p-5 text-slate-100;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .prose-custom pre code {
+    @apply bg-transparent p-0 text-inherit;
+  }
+
+  .prose-custom table {
+    @apply block w-full overflow-x-auto rounded-xl border text-sm;
+  }
+
+  .prose-custom :is(th,td) {
+    @apply px-4 py-3;
+    min-width: 7rem;
+    width: 1%;
+  }
+
+  .prose-custom th {
+    @apply bg-muted;
+  }
+
+  .prose-custom a {
+    @apply underline-offset-4;
+  }
+
+  .prose-custom [style*="grid-template-columns"] {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)) !important;
+  }
+
+  .prose-custom [style*="linear-gradient"] :is(h3,h4,p,a) {
+    color: inherit;
+  }
+
+  .project-card {
+    overflow-wrap: anywhere;
   }
   
   .gradient-text {

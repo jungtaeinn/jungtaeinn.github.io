@@ -1,6 +1,8 @@
+import { localized, origin, author, alternates, type Locale } from '@/lib/i18n';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { getPostData, getAllPostSlugs } from '@/lib/posts';
+import { getPostData } from '@/lib/posts';
 import { markdownToHtml } from '@/lib/markdown';
 import { formatDate } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
@@ -8,7 +10,7 @@ import { BlogPostingStructuredData, BreadcrumbStructuredData } from '@/component
 import { Calendar, Tag } from 'lucide-react';
 import Image from 'next/image';
 
-interface PostPageProps {
+export interface PostPageProps {
   params: Promise<{
     slug: string;
   }>;
@@ -19,31 +21,31 @@ interface PostPageProps {
  * @param params - URL 파라미터
  * @returns 포스트별 메타데이터
  */
-export async function generateMetadata({ params }: PostPageProps): Promise<Metadata> {
+export async function articleMetadata(params: PostPageProps['params'], locale: Locale): Promise<Metadata> {
   const { slug } = await params;
-  const post = getPostData(slug);
+  const post = getPostData(slug, locale);
 
   if (!post) {
     return {
-      title: '포스트를 찾을 수 없습니다',
+      title: locale === 'en' ? 'Post not found' : '포스트를 찾을 수 없습니다',
     };
   }
 
-  const url = `https://jungtaeinn.github.io/posts/${slug}/`;
+  const urls = alternates(locale, `/posts/${slug}/`);
   return {
     title: post.title,
-    alternates: { canonical: url },
+    alternates: urls,
     description: post.excerpt,
     keywords: post.tags,
-    authors: [{ name: '정태인' }],
+    authors: [{ name: author[locale] }],
     openGraph: {
       title: post.title,
       description: post.excerpt,
       type: 'article',
-      url,
+      url: urls.canonical,
       modifiedTime: post.updated,
       publishedTime: post.date,
-      authors: ['정태인'],
+      authors: [author[locale]],
       tags: post.tags,
       images: post.coverImage ? [
         {
@@ -61,32 +63,17 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
   };
 }
 
-/**
- * 정적 경로 생성
- * @returns 모든 포스트의 정적 경로
- */
-export async function generateStaticParams() {
-  const slugs = getAllPostSlugs();
-  return slugs.map((slug) => ({
-    slug,
-  }));
-}
-
-/**
- * 포스트 상세 페이지 컴포넌트
- * @param params - URL 파라미터
- * @returns 포스트 상세 페이지 JSX
- */
-export default async function PostPage({ params }: PostPageProps) {
+export default async function Article({ params, locale }: PostPageProps & { locale: Locale }) {
   const { slug } = await params;
-  const post = getPostData(slug);
+  const post = getPostData(slug, locale);
 
   if (!post) {
     notFound();
   }
 
   const content = await markdownToHtml(post.content);
-  const postUrl = `https://jungtaeinn.github.io/posts/${slug}/`;
+  const base = origin + localized(locale, "/");
+  const postUrl = `${base}posts/${slug}/`;
 
   return (
     <>
@@ -95,7 +82,8 @@ export default async function PostPage({ params }: PostPageProps) {
         data={{
           headline: post.title,
           description: post.excerpt,
-          author: 'jungtaeinn',
+          author: author[locale],
+          locale,
           datePublished: post.date,
           dateModified: post.updated ?? post.date,
           image: post.coverImage && new URL(post.coverImage, postUrl).href,
@@ -105,8 +93,8 @@ export default async function PostPage({ params }: PostPageProps) {
       />
       <BreadcrumbStructuredData
         items={[
-          { name: 'Home', url: 'https://jungtaeinn.github.io' },
-          { name: 'Posts', url: 'https://jungtaeinn.github.io/posts' },
+          { name: 'Home', url: base },
+          { name: 'Posts', url: base + 'posts/' },
           { name: post.title, url: postUrl },
         ]}
       />
@@ -115,11 +103,18 @@ export default async function PostPage({ params }: PostPageProps) {
         <div className="max-w-3xl mx-auto">
         {/* Header */}
         <header className="mb-8 sm:mb-12">
-          <div className="space-y-3 sm:space-y-4">
+          <div className="space-y-4 sm:space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-muted-foreground">
-              <div className="flex items-center gap-1">
-                <Calendar className="h-4 w-4" />
-                <span>{formatDate(post.date)}{post.updated && ` · 수정 ${formatDate(post.updated)}`}</span>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <time className="inline-flex items-center gap-1" dateTime={post.date}>
+                  <Calendar className="h-4 w-4" />
+                  {formatDate(post.date, locale)}
+                </time>
+                {post.updated && (
+                  <time className="whitespace-nowrap" dateTime={post.updated}>
+                    {locale === 'ko' ? '수정' : 'Updated'} {formatDate(post.updated, locale)}
+                  </time>
+                )}
               </div>
               {post.category && (
                 <>
@@ -129,7 +124,7 @@ export default async function PostPage({ params }: PostPageProps) {
               )}
             </div>
 
-            <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight leading-snug break-keep [overflow-wrap:anywhere]">
+            <h1 className="text-balance text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight !leading-snug [overflow-wrap:anywhere]">
               {post.title}
             </h1>
 
@@ -155,7 +150,7 @@ export default async function PostPage({ params }: PostPageProps) {
         {/* Cover Image */}
         {post.coverImage && (
           <div className="mb-8 sm:mb-12">
-            <div className="relative h-48 sm:h-64 md:h-80 lg:h-96 w-full overflow-hidden rounded-lg">
+            <div className="relative aspect-video w-full overflow-hidden rounded-2xl border bg-muted">
               <Image
                 src={post.coverImage}
                 alt={post.title}
@@ -170,10 +165,14 @@ export default async function PostPage({ params }: PostPageProps) {
 
         {/* Content */}
         <div
-          className="prose-custom prose-base lg:prose-lg max-w-none prose-img:rounded-lg"
+          className="prose-custom"
           dangerouslySetInnerHTML={{ __html: content }}
         />
 
+        <div className="mt-12 flex flex-wrap justify-between gap-4 border-t pt-6 text-sm font-medium text-primary">
+          <Link href={localized(locale, '/posts/')}>← {locale === 'ko' ? '모든 포스트' : 'All posts'}</Link>
+          <Link href={localized(locale, '/about/')}>{locale === 'ko' ? '작성자 소개' : 'About the author'} →</Link>
+        </div>
         </div>
       </article>
     </>

@@ -3,6 +3,7 @@
  * @description Google과 다른 검색 엔진이 페이지 내용을 더 잘 이해할 수 있도록 하는 스키마 마크업
  */
 
+import { origin, localized, type Locale } from '@/lib/i18n';
 import Script from 'next/script';
 
 interface PersonSchema {
@@ -25,6 +26,7 @@ interface OrganizationSchema {
 }
 
 interface BlogPostingSchema {
+  locale: Locale;
   headline: string;
   description: string;
   author: string;
@@ -99,11 +101,12 @@ export function BlogPostingStructuredData({ data }: { data: BlogPostingSchema })
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
     headline: data.headline,
+    inLanguage: data.locale,
     description: data.description,
     author: {
       '@type': 'Person',
       name: data.author,
-      url: 'https://jungtaeinn.github.io/about',
+      url: origin + localized(data.locale, '/about/'),
     },
     publisher: {
       '@type': 'Organization',
@@ -190,5 +193,3 @@ export function BreadcrumbStructuredData({ items }: { items: { name: string; url
     />
   );
 }
-
-

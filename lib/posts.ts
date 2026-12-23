@@ -1,8 +1,9 @@
+import type { Locale } from './i18n';
 import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 
-const postsDirectory = path.join(process.cwd(), 'public/posts');
+const postsDirectory = (locale: Locale) => path.join(process.cwd(), 'public/posts', locale === 'en' ? 'en' : '');
 
 /**
  * 블로그 포스트 데이터 인터페이스
@@ -32,8 +33,8 @@ export interface PostData {
 
 export type PostSummary = Omit<PostData, 'content'>;
 
-export function getPostSummaries(): PostSummary[] {
-  return getSortedPostsData().map(({ content, ...summary }) => summary);
+export function getPostSummaries(locale: Locale = 'ko'): PostSummary[] {
+  return getSortedPostsData(locale).map(({ content, ...summary }) => summary);
 }
 
 /**
@@ -46,38 +47,10 @@ export function getPostSummaries(): PostSummary[] {
  * console.log(posts[0].title); // 가장 최근 포스트 제목
  * ```
  */
-export function getSortedPostsData(): PostData[] {
-  // Get file names under /public/posts
-  const fileNames = fs.readdirSync(postsDirectory);
-  const allPostsData = fileNames
-    .filter((fileName) => fileName.endsWith('.md'))
-    .map((fileName) => {
-      // Remove ".md" from file name to get id
-      const slug = fileName.replace(/\.md$/, '');
-
-      // Read markdown file as string
-      const fullPath = path.join(postsDirectory, fileName);
-      const fileContents = fs.readFileSync(fullPath, 'utf8');
-
-      // Use gray-matter to parse the post metadata section
-      const matterResult = matter(fileContents);
-
-      // Combine the data with the id
-      return {
-        slug,
-        content: matterResult.content,
-        ...matterResult.data,
-      } as PostData;
-    });
-
-  // Sort posts by date
-  return allPostsData.sort((a, b) => {
-    if (a.date < b.date) {
-      return 1;
-    } else {
-      return -1;
-    }
-  });
+export function getSortedPostsData(locale: Locale = 'ko'): PostData[] {
+  return getAllPostSlugs(locale)
+    .map(slug => getPostData(slug, locale))
+    .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 /**
@@ -85,8 +58,8 @@ export function getSortedPostsData(): PostData[] {
  * @description public/posts 디렉토리의 모든 .md 파일명에서 확장자를 제거한 슬러그 배열 반환
  * @returns {string[]} 포스트 슬러그 배열
  */
-export function getAllPostSlugs(): string[] {
-  const fileNames = fs.readdirSync(postsDirectory);
+export function getAllPostSlugs(locale: Locale = 'ko'): string[] {
+  const fileNames = fs.readdirSync(postsDirectory(locale));
   return fileNames
     .filter((fileName) => fileName.endsWith('.md'))
     .map((fileName) => fileName.replace(/\.md$/, ''));
@@ -103,8 +76,8 @@ export function getAllPostSlugs(): string[] {
  * console.log(post.title);
  * ```
  */
-export function getPostData(slug: string): PostData {
-  const fullPath = path.join(postsDirectory, `${slug}.md`);
+export function getPostData(slug: string, locale: Locale = 'ko'): PostData {
+  const fullPath = path.join(postsDirectory(locale), `${slug}.md`);
   const fileContents = fs.readFileSync(fullPath, 'utf8');
 
   // Use gray-matter to parse the post metadata section

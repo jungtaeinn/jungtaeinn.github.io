@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/i18n';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -6,21 +7,21 @@ const companies = [
     name: 'AMOREPACIFIC',
     logo: '/images/amorepacific_logo.jpeg',
     roles: [
-      { title: 'Project Manager', period: '2026.07 - Present', focus: '전사 브랜드 도입 총괄 · Microsoft 및 설화수 US 협업' },
-      { title: 'Applied AI Engineer', period: '2026.07 - Present', focus: 'GEO 핵심 에이전트 4종 및 데이터 파이프라인 설계·개발' },
-      { title: 'Frontend Engineer', period: '2020.07 - Present', focus: '아모레몰 프론트엔드 아키텍처 설계 및 성능 최적화' },
+      { title: 'Project Manager', period: '2026.07 - Present', en: "Led the rollout with Microsoft and Sulwhasoo US", focus: '전사 브랜드 도입 총괄 · Microsoft 및 설화수 US 협업' },
+      { title: 'Applied AI Engineer', period: '2026.07 - Present', en: "Built four GEO agents and their data pipelines", focus: 'GEO 핵심 에이전트 4종 및 데이터 파이프라인 설계·개발' },
+      { title: 'Frontend Engineer', period: '2020.07 - Present', en: "Designed and optimized the Amore Mall frontend", focus: '아모레몰 프론트엔드 아키텍처 설계 및 성능 최적화' },
     ],
   },
   {
     name: 'GS ITM',
     logo: '/images/gsitm_logo.jpeg',
     roles: [
-      { title: 'Full Stack Developer', period: '2016.01 - 2020.06', focus: 'GS홈쇼핑 상품 페이지와 운영 도구 개발' },
+      { title: 'Full Stack Developer', period: '2016.01 - 2020.06', en: "Developed product pages and tools for GS Home Shopping", focus: 'GS홈쇼핑 상품 페이지와 운영 도구 개발' },
     ],
   },
 ];
 
-export default function Career() {
+export default function Career({ locale }: { locale: Locale }) {
   return (
     <section className="space-y-4" aria-labelledby="career">
       <h3 id="career" className="font-semibold">Career</h3>
@@ -36,14 +37,14 @@ export default function Career() {
                 <div className="absolute -left-[21px] top-1.5 size-2 rounded-full bg-primary" />
                 <p className="text-sm font-medium">{role.title}</p>
                 <p className="text-xs tabular-nums text-muted-foreground">{role.period}</p>
-                <p className="break-keep text-xs leading-relaxed">{role.focus}</p>
+                <p className="break-keep text-xs leading-relaxed">{locale === 'en' ? role.en : role.focus}</p>
               </li>
             ))}
           </ul>
         </div>
       ))}
       <Link className="block text-sm text-primary hover:underline" href="#agentic-geo">
-        Agentic GEO 프로젝트 보기 →
+        {locale === 'en' ? 'Explore Agentic GEO' : 'Agentic GEO 프로젝트 보기'} →
       </Link>
     </section>
   );

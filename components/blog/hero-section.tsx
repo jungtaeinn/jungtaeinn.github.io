@@ -1,6 +1,6 @@
 import { jobTitle } from '@/lib/profile';
 import Image from 'next/image';
-import Link from 'next/link';
+import type { Locale } from '@/lib/i18n';
 import { Github, Linkedin, Instagram, Mail } from 'lucide-react';
 import VisitorCounter from '@/components/ui/visitor-counter';
 
@@ -10,19 +10,19 @@ import VisitorCounter from '@/components/ui/visitor-counter';
  * @returns {JSX.Element} 히어로 섹션 JSX 요소
  * @example
  * ```tsx
- * <HeroSection />
+ * <HeroSection locale="ko" />
  * ```
  */
-export default function HeroSection() {
+export default function HeroSection({ locale }: { locale: Locale }) {
   return (
-    <section className="py-12 sm:py-16">
+    <section className="pt-10 pb-4 sm:pt-14 sm:pb-6">
       <div className="max-w-4xl mx-auto text-center">
         {/* 프로필 이미지 */}
         <div className="mb-6">
           <div className="relative w-20 h-20 mx-auto mb-4">
             <Image
               src="/images/profile.png"
-              alt="Jung Tae In Profile"
+              alt={locale === 'en' ? 'Taeinn Jung' : '정태인'}
               fill
               className="rounded-full object-cover"
               priority
@@ -42,13 +42,9 @@ export default function HeroSection() {
           {jobTitle}
         </p>
 
-        <Link href="/about/#agentic-geo" className="mb-3 inline-block text-sm text-primary hover:underline">
-          아모레퍼시픽에서 만들고 있는 Agentic GEO →
-        </Link>
-
         {/* 방문자 수 */}
         <div className="mb-4">
-          <VisitorCounter />
+          <VisitorCounter locale={locale} />
         </div>
 
         {/* 소셜 미디어 링크 */}
@@ -58,7 +54,7 @@ export default function HeroSection() {
             target="_blank"
             rel="noopener noreferrer"
             className="p-2 rounded-full bg-muted hover:bg-primary hover:text-primary-foreground transition-colors"
-            aria-label="GitHub 프로필"
+            aria-label="GitHub"
           >
             <Github className="h-5 w-5" />
           </a>
@@ -67,7 +63,7 @@ export default function HeroSection() {
             target="_blank"
             rel="noopener noreferrer"
             className="p-2 rounded-full bg-muted hover:bg-primary hover:text-primary-foreground transition-colors"
-            aria-label="LinkedIn 프로필"
+            aria-label="LinkedIn"
           >
             <Linkedin className="h-5 w-5" />
           </a>
@@ -76,14 +72,14 @@ export default function HeroSection() {
             target="_blank"
             rel="noopener noreferrer"
             className="p-2 rounded-full bg-muted hover:bg-primary hover:text-primary-foreground transition-colors"
-            aria-label="Instagram 프로필"
+            aria-label="Instagram"
           >
             <Instagram className="h-5 w-5" />
           </a>
           <a
             href="mailto:asgard5493@gmail.com"
             className="p-2 rounded-full bg-muted hover:bg-primary hover:text-primary-foreground transition-colors"
-            aria-label="이메일 보내기"
+            aria-label={locale === "en" ? "Email me" : "이메일 보내기"}
           >
             <Mail className="h-5 w-5" />
           </a>

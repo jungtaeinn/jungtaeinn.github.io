@@ -1,18 +1,21 @@
 'use client';
 
+import type { Locale } from '@/lib/i18n';
+
 import { useState } from 'react';
 import type { PostSummary } from '@/lib/posts';
 import PostCard from './post-card';
 import { Button } from '@/components/ui/button';
 
 interface PostListProps {
+  locale: Locale;
   posts: PostSummary[];
   title?: string;
   description?: string;
   showLoadMore?: boolean;
 }
 
-export default function PostList({ posts, title, description, showLoadMore = false }: PostListProps) {
+export default function PostList({ locale, posts, title, description, showLoadMore = false }: PostListProps) {
   const postsPerPage = 6;
   const [limit, setLimit] = useState(postsPerPage);
   const displayedPosts = showLoadMore ? posts.slice(0, limit) : posts;
@@ -20,7 +23,7 @@ export default function PostList({ posts, title, description, showLoadMore = fal
   if (posts.length === 0) {
     return (
       <div className="text-center py-12">
-        <p className="text-muted-foreground">No posts available.</p>
+        <p className="text-muted-foreground">{locale === 'en' ? 'No matching posts.' : '해당하는 글이 없습니다.'}</p>
       </div>
     );
   }
@@ -28,9 +31,9 @@ export default function PostList({ posts, title, description, showLoadMore = fal
   return (
     <div className="space-y-8">
       {(title || description) && (
-        <div className="text-center space-y-2">
+        <div className="flex items-baseline justify-between border-b pb-4">
           {title && (
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
               {title}
             </h2>
           )}
@@ -42,9 +45,9 @@ export default function PostList({ posts, title, description, showLoadMore = fal
         </div>
       )}
       
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {displayedPosts.map((post) => (
-          <PostCard key={post.slug} post={post} />
+          <PostCard locale={locale} key={post.slug} post={post} />
         ))}
       </div>
 
@@ -55,7 +58,7 @@ export default function PostList({ posts, title, description, showLoadMore = fal
             variant="outline"
             className="px-8"
           >
-            Load More Posts
+            {locale === 'en' ? 'Load more posts' : '글 더 보기'}
           </Button>
         </div>
       )}
