@@ -1,12 +1,30 @@
 ---
 title: "🤖 Integrating Amore Mall with the ChatGPT Apps SDK — building an AI shopping assistant with an MCP server"
 date: "2026-01-28"
-excerpt: "How we built an AI shopping assistant for product search and recommendations in ChatGPT using the OpenAI Apps SDK and Model Context Protocol (MCP)."
+updated: "2026-12-23"
+excerpt: "How we prototyped Amore Mall search and recommendations with the OpenAI Apps SDK and MCP, and a look at the first ChatGPT app from a Korean beauty company."
 tags: ["ChatGPT", "OpenAI", "Apps SDK", "MCP", "Model Context Protocol", "AI", "E-commerce", "Amorepacific", "React", "Python", "FastMCP"]
 category: "Architecture"
 featured: true
 coverImage: "/images/posts/amoremall-in-sdk/amoremall_in_chatgpt_cover.png"
 ---
+
+### 🛍️ March 2026 update · Amore Mall is live in ChatGPT
+
+In November 2025, the two of us built a search and recommendation prototype so shoppers could find products on Amore Mall through ChatGPT even if they didn’t know a product name. When I first wrote this post in January, I focused on how we connected the MCP server to the widgets. On March 13, <a href="https://www.apgroup.com/int/ko/news/2026-03-13-1.html" target="_blank" rel="noopener noreferrer">Amorepacific announced the launch of Amore Mall on ChatGPT (in Korean)</a>. It was **the first ChatGPT app from a Korean beauty company**.
+
+<figure>
+  <a href="/images/posts/amoremall-in-sdk/amore-mall-chatgpt-launch.png" target="_blank" rel="noopener noreferrer">
+    <img src="/images/posts/amoremall-in-sdk/amore-mall-chatgpt-launch.png" width="750" height="493" alt="Three ChatGPT screens showing how to find and connect Amore Mall and get body cream recommendations for dry skin" loading="lazy" />
+  </a>
+  <figcaption>From left to right, a shopper finds Amore Mall, authorizes the connection and gets product recommendations. <a href="https://view.asiae.co.kr/article/2026032008295581636" target="_blank" rel="noopener noreferrer">The Asia Business Daily · March 20, 2026 (in Korean)</a></figcaption>
+</figure>
+
+In the screenshot on the right, the shopper asks, **“Can you recommend a body cream for dry skin?”** They haven’t named a brand or product, yet several options appear side by side. The cards let them compare sizes, prices and ratings, while the answer below explains why each product might suit them. A follow-up question like “Which of these contain ceramides?” lets them compare ingredients and benefits in light of their skin concerns or how they plan to use the product.
+
+From a developer’s perspective, the screenshot illustrates **the different roles of product cards and conversational answers**. Prices are easier to compare when they appear in the same place on every card. The explanation needs to address the concern the shopper just described. You can see how the cards work in the example below. The MCP server sends a list of products in `structuredContent`, and React’s `ProductCarousel` renders a `ProductCard` for each one.
+
+The code and demo below show **the original prototype**. The launch covered product discovery, recommendations and comparisons. Amorepacific described payment and delivery integration as future plans.
 
 ### 📅 Overview
 

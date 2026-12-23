@@ -34,7 +34,7 @@ export default function Home({ locale }: { locale: Locale }) {
       }} />
       <HeroSection locale={locale} />
       <section className="py-8">
-        <PostList locale={locale} posts={getPostSummaries(locale)} title={locale === 'ko' ? '최근 글' : 'Recent posts'} showLoadMore />
+        <PostList locale={locale} posts={getPostSummaries(locale)} title="Recent Posts" showLoadMore />
       </section>
     </>
   );

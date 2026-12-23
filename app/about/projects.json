@@ -122,7 +122,17 @@
     {
       "title": {
         "ko": "OpenAI Apps SDK 아모레몰 앱 설계 및 구축",
-        "en": "Amore Mall in ChatGPT"
+        "en": "Building the Amore Mall app for ChatGPT with the OpenAI Apps SDK"
+      },
+      "id": "amoremall-chatgpt",
+      "screenshot": {
+        "src": "/images/posts/amoremall-in-sdk/amore-mall-chatgpt-launch.png",
+        "width": 750,
+        "height": 493,
+        "alt": {
+          "ko": "ChatGPT에서 아모레몰 앱을 검색하고 연결한 뒤 건성 피부용 바디 크림을 추천받는 과정",
+          "en": "Finding and connecting Amore Mall in ChatGPT and getting body cream recommendations for dry skin"
+        }
       },
       "date": "Nov 2025",
       "badge": "Team: 2 Members",
@@ -136,24 +146,23 @@
         "FastAPI",
         "Pydantic",
         "OpenAI Apps SDK",
+        "MCP",
         "ACP"
       ],
       "achievements": {
         "ko": [
-          "OpenAI Apps SDK(ChatGPT 연동) 기반 아모레몰 상품 추천/검색 프로토타입 설계 및 구축",
-          "MCP(Model Context Protocol) 기반 서버 구현으로 ChatGPT와 실시간 데이터 통신 구현",
-          "React 19 + Vite 기반 Widget 컴포넌트 개발 (ProductCarousel, ProductCard, CartSummary)",
-          "FastMCP + FastAPI 기반 MCP 서버 구현으로 상품 검색/조회/추천 Tool 제공",
-          "ChatGPT 대화 컨텍스트 내 아모레몰 상품 정보 자연어 기반 조회 기능 구현",
-          "개발/운영 환경 분리를 위한 Mock 데이터 시스템 및 OpenAI Bridge Hook 설계"
+          "OpenAI Apps SDK로 ChatGPT에서 아모레몰 상품을 자연어로 검색하고 추천받는 프로토타입을 설계·구축했습니다.",
+          "2026년 3월 아모레퍼시픽은 국내 뷰티 업계 최초로 ChatGPT에 아모레몰 앱을 출시했습니다. 고객은 피부 타입과 고민에 맞는 제품을 추천받고 성분·효능·가격을 대화 안에서 비교할 수 있습니다.",
+          "FastMCP와 FastAPI로 MCP 서버를 구현하고 상품 검색·상세 조회·추천 도구를 아모레몰의 실시간 상품 데이터와 연결했습니다.",
+          "React 19와 Vite로 상품 목록, 상세 정보, 장바구니 요약을 보여주는 위젯(ProductCarousel, ProductCard, CartSummary)을 개발했습니다.",
+          "개발 환경과 운영 환경을 분리하기 위해 Mock 데이터 시스템과 OpenAI Bridge Hook을 설계했습니다."
         ],
         "en": [
-          "Built a product search and recommendation prototype with the OpenAI Apps SDK.",
-          "Connected live data to ChatGPT through MCP.",
-          "Developed ProductCarousel, ProductCard and CartSummary widgets with React 19 and Vite.",
-          "Implemented search, detail and recommendation tools with FastMCP and FastAPI.",
-          "Supported natural-language queries within ChatGPT conversations.",
-          "Created mock data and a bridge hook for local and production environments."
+          "Designed and built a prototype with the OpenAI Apps SDK that lets people search Amore Mall and ask for recommendations in natural language within ChatGPT.",
+          "In March 2026, Amorepacific became the first Korean beauty company to launch an app on ChatGPT. Amore Mall lets shoppers get recommendations for their skin type and concerns and compare ingredients, benefits and prices in the same conversation.",
+          "Built an MCP server with FastMCP and FastAPI to connect search, product details and recommendation tools to live Amore Mall data.",
+          "Developed React 19 and Vite widgets for product lists, individual products and cart summaries (ProductCarousel, ProductCard and CartSummary).",
+          "Designed a mock data system and an OpenAI Bridge Hook to separate development and production environments."
         ]
       },
       "href": "/posts/amoremall-in-sdk-chatgpt-apps/"

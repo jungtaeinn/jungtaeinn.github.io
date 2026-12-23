@@ -1,12 +1,30 @@
 ---
 title: "🤖 ChatGPT Apps SDK를 활용한 아모레몰 통합 - MCP 서버 기반 AI 쇼핑 어시스턴트 구축"
 date: "2026-01-28"
-excerpt: "OpenAI ChatGPT Apps SDK와 Model Context Protocol(MCP)을 활용하여 ChatGPT 내에서 아모레몰 상품을 추천하고 검색할 수 있는 AI 쇼핑 어시스턴트를 구축한 아키텍처와 구현 과정을 공유합니다."
+updated: "2026-12-23"
+excerpt: "OpenAI Apps SDK와 MCP로 아모레몰 상품 검색·추천 프로토타입을 만든 과정과 국내 뷰티 업계 최초로 출시된 ChatGPT 앱의 실제 사용 화면을 소개합니다."
 tags: ["ChatGPT", "OpenAI", "Apps SDK", "MCP", "Model Context Protocol", "AI", "E-commerce", "Amorepacific", "React", "Python", "FastMCP"]
 category: "Architecture"
 featured: true
 coverImage: "/images/posts/amoremall-in-sdk/amoremall_in_chatgpt_cover.png"
 ---
+
+### 🛍️ 2026년 3월 업데이트 · ChatGPT에 아모레몰 앱이 출시됐습니다
+
+2025년 11월, 저희 두 명은 고객이 상품명을 몰라도 ChatGPT에서 원하는 제품을 찾을 수 있도록 아모레몰 검색·추천 프로토타입을 만들었습니다. 이 글을 처음 쓴 1월에는 MCP 서버와 위젯을 어떻게 연결했는지 소개했는데요. 3월 13일, <a href="https://www.apgroup.com/int/ko/news/2026-03-13-1.html" target="_blank" rel="noopener noreferrer">아모레퍼시픽이 아모레몰 앱 출시를 발표했습니다</a>. **국내 뷰티 기업이 ChatGPT에 앱을 선보인 첫 사례**입니다.
+
+<figure>
+  <a href="/images/posts/amoremall-in-sdk/amore-mall-chatgpt-launch.png" target="_blank" rel="noopener noreferrer">
+    <img src="/images/posts/amoremall-in-sdk/amore-mall-chatgpt-launch.png" width="750" height="493" alt="ChatGPT에서 아모레몰 앱을 검색하고 연결한 뒤 건성 피부용 바디 크림을 추천받는 세 화면" loading="lazy" />
+  </a>
+  <figcaption>왼쪽부터 아모레몰 앱 검색, 연결 동의, 상품 추천 화면입니다. <a href="https://view.asiae.co.kr/article/2026032008295581636" target="_blank" rel="noopener noreferrer">아시아경제 보도 보기 · 2026.03.20</a></figcaption>
+</figure>
+
+오른쪽 화면에서 고객은 **“건성 피부 바디 크림 추천해줘”**라고 묻습니다. 브랜드나 제품명을 입력하지 않아도 여러 상품이 카드로 나란히 보입니다. 카드에서는 용량과 가격, 평점을 비교하고 아래 답변에서는 각 제품을 추천한 이유를 읽을 수 있습니다. 여기서 “이 중에 세라마이드가 들어간 제품은 뭐야?”처럼 질문을 이어가면 피부 고민이나 사용 목적에 맞춰 성분과 효능도 비교할 수 있습니다.
+
+이 화면을 개발 관점에서 보면 **상품 카드와 대화형 답변의 역할**이 뚜렷합니다. 가격은 상품마다 같은 위치에 있어야 비교하기 쉽고, 추천 이유는 고객이 방금 말한 피부 고민과 이어져야 합니다. 아래 예제에서 MCP 서버가 `structuredContent`로 상품 목록을 보내고 React의 `ProductCarousel`이 각 상품을 `ProductCard`로 그리는 부분이 이 화면의 카드 영역에 해당합니다.
+
+아래 코드와 데모는 **초기 프로토타입**을 기준으로 작성했습니다. 출시 당시 공개된 기능은 상품 탐색·추천·비교이며, 결제와 배송 연동은 향후 계획으로 발표됐습니다.
 
 ### 📅 글 개요
 

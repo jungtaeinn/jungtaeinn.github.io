@@ -1,7 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import type { Locale } from '@/lib/i18n';
 
-const coverage = [
+const geoCoverage = [
   {
     href: 'https://www.economicreview.kr/news/articleView.html?idxno=64021',
     outlet: { ko: '이코노믹리뷰', en: 'Economic Review' },
@@ -20,7 +20,33 @@ const coverage = [
   },
 ];
 
-export function GeoPressLinks({ locale, compact = false }: { locale: Locale; compact?: boolean }) {
+export const pressProjects = [
+  {
+    id: 'agentic-geo',
+    label: { ko: 'Agentic GEO 프로젝트 보기', en: 'Explore Agentic GEO' },
+    coverage: geoCoverage,
+  },
+  {
+    id: 'amoremall-chatgpt',
+    label: { ko: '아모레몰 ChatGPT 앱 보기', en: 'Explore Amore Mall in ChatGPT' },
+    coverage: [
+      {
+        href: 'https://view.asiae.co.kr/article/2026032008295581636',
+        outlet: { ko: '아시아경제', en: 'The Asia Business Daily' },
+        topic: {
+          ko: '아모레퍼시픽, ChatGPT에서 대화형 뷰티 쇼핑 선보여',
+          en: 'Amorepacific brings conversational beauty shopping to ChatGPT',
+        },
+      },
+    ],
+  },
+];
+
+export function PressLinks({ locale, coverage, compact = false }: {
+  locale: Locale;
+  coverage: typeof geoCoverage;
+  compact?: boolean;
+}) {
   const heading = locale === 'ko' ? '관련 기사' : 'Press coverage (Korean)';
   return (
     <div className={compact ? 'space-y-1 text-xs' : 'w-full space-y-2'}>
