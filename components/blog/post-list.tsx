@@ -54,11 +54,12 @@ export default function PostList({ locale, posts, title, description, showLoadMo
       {showLoadMore && limit < posts.length && (
         <div className="text-center pt-8">
           <Button
+            lang="en"
             onClick={() => setLimit(current => current + postsPerPage)}
             variant="outline"
             className="px-8"
           >
-            {locale === 'en' ? 'Load more posts' : '글 더 보기'}
+            Load More Posts
           </Button>
         </div>
       )}

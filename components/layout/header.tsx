@@ -6,12 +6,14 @@ import { useEffect, useState } from 'react';
 import { Menu, X, Sun, Moon } from 'lucide-react';
 import { localized, type Locale } from '@/lib/i18n';
 
+const links = [['/', 'Home'], ['/posts/', 'Posts'], ['/about/', 'About']] as const;
+
 export default function Header({ locale }: { locale: Locale }) {
   const path = usePathname().replace(/^\/en(?=\/|$)/, '') || '/';
   const [open, setOpen] = useState(false);
   const [dark, setDark] = useState(true);
   const en = locale === 'en';
-  const links = [['/', en ? 'Home' : '홈'], ['/posts/', en ? 'Posts' : '글 목록'], ['/about/', en ? 'About' : '소개']];
+
   useEffect(() => {
     const isDark = localStorage.getItem('theme') !== 'light';
     document.documentElement.classList.toggle('dark', isDark);
@@ -25,7 +27,7 @@ export default function Header({ locale }: { locale: Locale }) {
   }
 
   const navigation = links.map(([href, label]) => (
-    <Link key={href} href={localized(locale, href)} onClick={() => setOpen(false)}
+    <Link key={href} lang="en" href={localized(locale, href)} onClick={() => setOpen(false)}
       aria-current={href === path ? 'page' : undefined}
       className="py-2 text-sm font-medium text-muted-foreground hover:text-primary aria-[current]:text-foreground">
       {label}
