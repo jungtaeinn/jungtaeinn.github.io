@@ -4,6 +4,7 @@ import { ArrowRight, ExternalLink } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getPostData } from '@/lib/posts';
+import { geoStack } from './tech-stack';
 import { jobTitle } from '@/lib/profile';
 
 const events = [
@@ -46,7 +47,7 @@ export default function AgenticGeo() {
             </ul>
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {['Multi-Agent', 'AI Search', 'RAG', 'Vision LLM', 'Schema.org', 'Medallion Architecture'].map(tech => (
+            {geoStack.map(tech => (
               <Badge key={tech} variant="outline">{tech}</Badge>
             ))}
           </div>

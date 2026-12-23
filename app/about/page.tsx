@@ -1,5 +1,7 @@
 import { jobTitle } from '@/lib/profile';
 import AgenticGeo from './agentic-geo';
+import Career from './career';
+import TechStack, { geoStack } from './tech-stack';
 import Image from 'next/image';
 import type { Metadata } from 'next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -80,7 +82,9 @@ export default function AboutPage() {
           ],
           knowsAbout: [
             'Generative Engine Optimization',
-            'AI Agents',
+            ...geoStack,
+            'LLM Evaluation',
+            'LLMOps',
             'Project Management',
             '정태인',
             '프론트엔드',
@@ -124,7 +128,7 @@ export default function AboutPage() {
                   <p className="text-sm text-muted-foreground text-balance">{jobTitle}</p>
                 </CardHeader>
                 <details className="peer lg:hidden">
-                  <summary className="cursor-pointer px-6 pb-5 text-center text-sm text-primary">경력 · 학력 · 기술 스택 · 연락처</summary>
+                  <summary className="cursor-pointer px-6 pb-5 text-center text-sm text-primary">경력 · 기술 스택 · 학력 · 연락처</summary>
                 </details>
                 <CardContent className="hidden space-y-4 peer-open:block lg:block">
                   <div className="flex items-center gap-2 text-sm">
@@ -136,48 +140,9 @@ export default function AboutPage() {
                     <span>2016 - Present</span>
                   </div>
                   
-                  {/* Career Section */}
-                  <div className="space-y-3">
-                    <h4 className="font-semibold">Career</h4>
-                    <div className="space-y-3">
-                      {/* AMOREPACIFIC - Current Job */}
-                      <div className="flex items-center gap-3 border-l-2 border-primary pl-3">
-                        <div className="relative w-10 h-10 flex-shrink-0">
-                          <Image
-                            src="/images/amorepacific_logo.jpeg"
-                            alt="AMOREPACIFIC"
-                            fill
-                            className="rounded-md object-cover"
-                            sizes="40px"
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="font-medium text-sm text-balance">{jobTitle}</div>
-                          <div className="text-xs text-muted-foreground">AMOREPACIFIC</div>
-                          <div className="text-xs text-muted-foreground">2020.07 - Present</div>
-                        </div>
-                      </div>
-                      
-                      {/* GS ITM - Previous Job */}
-                      <div className="flex items-center gap-3 border-l-2 border-muted pl-3">
-                        <div className="relative w-10 h-10 flex-shrink-0">
-                          <Image
-                            src="/images/gsitm_logo.jpeg"
-                            alt="GS ITM"
-                            fill
-                            className="rounded-md object-cover"
-                            sizes="40px"
-                          />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="font-medium text-sm">FullStack Developer</div>
-                          <div className="text-xs text-muted-foreground">GS ITM</div>
-                          <div className="text-xs text-muted-foreground">2016.01 - 2020.06</div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  
+                  <Career />
+                  <TechStack />
+
                   {/* Education Section */}
                   <div className="space-y-3">
                     <h4 className="font-semibold">Education</h4>
@@ -267,28 +232,13 @@ export default function AboutPage() {
                   </div>
                   
                   <div className="pt-4 space-y-4">
-                    {/* Tech Stack */}
-                    <div className="space-y-2">
-                      <h4 className="font-semibold">Tech Stack</h4>
-                      <div className="flex flex-wrap gap-1">
-                        {['AI Agents', 'RAG', 'Vision LLM', 'AI Search', 'Architecture Design', 'DT', 'AX', 'AI', 'TypeScript', 'React', 'Next.js', 'JavaScript', 'Node.js', 'Python', 'Java',
-                          'Vite', 'TanStack', 'Zustand', 'Redux', 'MobX',
-                          'Tailwind CSS', 'Radix UI', 'OpenAI Apps SDK', 'ACP', 'MCP', 'Schema.org',
-                          'Jest', 'Playwright', 'Docker', 'k8s', 'Pnpm'].map((tech) => (
-                          <Badge key={tech} variant="secondary" className="text-xs text-center">
-                            {tech}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-
                     {/* Tools & Services */}
                     <div className="space-y-2">
                       <h4 className="font-semibold">Tools & Services</h4>
                       <div className="flex flex-wrap gap-1">
-                        {['Claude Code', 'Cursor AI', 'Codex', 'Github Copilot', 'Intellij', 'Github', 'Gitlab', 'Jenkins', 'Figma MCP',
-                          'Jira', 'Wiki', 'Docusaurus', 'Storybook', 'Changesets', 'JSDoc', 'Eslint', 'Prettier',
-                          'SEO', 'GEO', 'GA', 'Datadog', 'Sentry', 'Splunk', 'Turborepo', 'Monorepo', 'n8n'].map((tool) => (
+                        {['Claude Code', 'Cursor AI', 'Codex', 'GitHub Copilot', 'IntelliJ IDEA', 'GitHub', 'GitLab', 'Figma MCP',
+                          'Jira', 'Wiki', 'Docusaurus', 'Storybook', 'Changesets', 'JSDoc', 'ESLint', 'Prettier',
+                          'Google Analytics', 'Datadog', 'Sentry', 'Splunk'].map((tool) => (
                           <Badge key={tool} variant="outline" className="text-xs text-center">
                             {tool}
                           </Badge>
@@ -300,7 +250,7 @@ export default function AboutPage() {
                     <div className="space-y-2">
                       <h4 className="font-semibold">Areas of Interest</h4>
                       <div className="flex flex-wrap gap-1">
-                        {['Frontend Architecture', 'Frontend Optimization', 'Monorepo', 'AX', 'AI Automation', 'Recommendation System', 'Digital Transformation'].map((field) => (
+                        {['GEO', 'AI Agents', 'LLM Evaluation', 'Project Management', 'AX', 'SEO', 'Frontend Architecture', 'Monorepo', 'Recommendation Systems'].map((field) => (
                           <Badge key={field} variant="default" className="text-xs text-center">
                             {field}
                           </Badge>
@@ -392,7 +342,7 @@ export default function AboutPage() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-primary">AMOREPACIFIC</h2>
-                    <p className="text-sm text-muted-foreground">2020.07 - Present | {jobTitle}</p>
+                    <p className="text-sm text-muted-foreground">2020.07 - Present</p>
                   </div>
                 </div>
                 <div className="space-y-6">
@@ -990,7 +940,7 @@ export default function AboutPage() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-blue-600">GS ITM</h2>
-                    <p className="text-sm text-muted-foreground">2016.01 - 2020.06 | FullStack Developer</p>
+                    <p className="text-sm text-muted-foreground">2016.01 - 2020.06 | Full Stack Developer</p>
                   </div>
                 </div>
                 <div className="space-y-6">
