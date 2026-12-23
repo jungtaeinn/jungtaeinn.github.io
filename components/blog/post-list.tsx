@@ -1,47 +1,21 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { PostData } from '@/lib/posts';
+import { useState } from 'react';
+import type { PostSummary } from '@/lib/posts';
 import PostCard from './post-card';
 import { Button } from '@/components/ui/button';
-import { Loader2 } from 'lucide-react';
 
 interface PostListProps {
-  posts: PostData[];
+  posts: PostSummary[];
   title?: string;
   description?: string;
   showLoadMore?: boolean;
 }
 
 export default function PostList({ posts, title, description, showLoadMore = false }: PostListProps) {
-  const [displayedPosts, setDisplayedPosts] = useState<PostData[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
   const postsPerPage = 6;
-
-  useEffect(() => {
-    if (showLoadMore) {
-      setDisplayedPosts(posts.slice(0, postsPerPage));
-      setHasMore(posts.length > postsPerPage);
-      return;
-    }
-
-    setDisplayedPosts(posts);
-    setHasMore(false);
-  }, [posts, showLoadMore]);
-
-  const loadMorePosts = () => {
-    setIsLoading(true);
-    
-    setTimeout(() => {
-      const currentLength = displayedPosts.length;
-      const nextPosts = posts.slice(currentLength, currentLength + postsPerPage);
-      
-      setDisplayedPosts(prev => [...prev, ...nextPosts]);
-      setHasMore(currentLength + postsPerPage < posts.length);
-      setIsLoading(false);
-    }, 500);
-  };
+  const [limit, setLimit] = useState(postsPerPage);
+  const displayedPosts = showLoadMore ? posts.slice(0, limit) : posts;
 
   if (posts.length === 0) {
     return (
@@ -74,22 +48,14 @@ export default function PostList({ posts, title, description, showLoadMore = fal
         ))}
       </div>
 
-      {showLoadMore && hasMore && (
+      {showLoadMore && limit < posts.length && (
         <div className="text-center pt-8">
           <Button
-            onClick={loadMorePosts}
-            disabled={isLoading}
+            onClick={() => setLimit(current => current + postsPerPage)}
             variant="outline"
             className="px-8"
           >
-            {isLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Loading...
-              </>
-            ) : (
-              'Load More Posts'
-            )}
+            Load More Posts
           </Button>
         </div>
       )}

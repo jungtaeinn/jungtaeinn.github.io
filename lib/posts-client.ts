@@ -1,7 +1,7 @@
 // 클라이언트 사이드에서 사용할 수 있는 포스트 관련 함수들
-import { PostData } from './posts';
+import type { PostSummary } from './posts';
 
-export function filterPostsByTags(posts: PostData[], selectedTags: string[]): PostData[] {
+export function filterPostsByTags(posts: PostSummary[], selectedTags: string[]): PostSummary[] {
   if (selectedTags.length === 0) {
     return posts;
   }
@@ -11,11 +11,11 @@ export function filterPostsByTags(posts: PostData[], selectedTags: string[]): Po
   );
 }
 
-export function filterPostsByCategory(posts: PostData[], category: string): PostData[] {
+export function filterPostsByCategory(posts: PostSummary[], category: string): PostSummary[] {
   return posts.filter(post => post.category === category);
 }
 
-export function getAllTagsFromPosts(posts: PostData[]): string[] {
+export function getAllTagsFromPosts(posts: PostSummary[]): string[] {
   const tags = new Set<string>();
   
   posts.forEach((post) => {
@@ -25,7 +25,7 @@ export function getAllTagsFromPosts(posts: PostData[]): string[] {
   return Array.from(tags).sort();
 }
 
-export function getAllCategoriesFromPosts(posts: PostData[]): string[] {
+export function getAllCategoriesFromPosts(posts: PostSummary[]): string[] {
   const categories = new Set<string>();
   
   posts.forEach((post) => {

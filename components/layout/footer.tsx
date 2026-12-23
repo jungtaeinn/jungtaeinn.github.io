@@ -45,7 +45,7 @@ export default function Footer() {
 
           {/* 저작권 */}
           <div className="text-sm text-muted-foreground">
-            <p>&copy; 2025 - Jungtaeinn. All rights reserved.</p>
+            <p>&copy; 2025–{new Date().getFullYear()} Jungtaeinn. All rights reserved.</p>
           </div>
         </div>
       </div>

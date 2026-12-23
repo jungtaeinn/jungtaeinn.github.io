@@ -1,17 +1,24 @@
+import { jobTitle } from '@/lib/profile';
 import type { Metadata } from 'next';
-import { getSortedPostsData } from '@/lib/posts';
+import { getPostSummaries } from '@/lib/posts';
 import HeroSection from '@/components/blog/hero-section';
 import PostList from '@/components/blog/post-list';
 import { WebSiteStructuredData } from '@/components/seo/structured-data';
+
+const title = `정태인의 기술 블로그 | ${jobTitle}`;
+const description = '정태인의 기술 블로그입니다. AI 에이전트 설계와 개발, GEO 프로젝트 관리, 프론트엔드 아키텍처 경험을 공유합니다.';
 
 /**
  * 메인 페이지 메타데이터
  * @description SEO 최적화를 위한 메인 페이지 메타데이터
  */
 export const metadata: Metadata = {
-  title: 'jungtaeinn.github.io - Frontend Engineer Blog',
-  description: 'Frontend Engineer 정태인의 기술 블로그입니다. React, Next.js, TypeScript, Monorepo 아키텍처, 성능 최적화, AI 자동화 등 프론트엔드 개발 경험과 인사이트를 공유합니다.',
+  title,
+  description,
   keywords: [
+    'Applied AI Engineer',
+    'Project Manager',
+    'Agentic GEO',
     'Frontend',
     'React',
     'Next.js',
@@ -28,15 +35,15 @@ export const metadata: Metadata = {
     '정태인',
   ],
   openGraph: {
-    title: 'jungtaeinn.github.io - Frontend Engineer Blog',
-    description: 'Frontend Engineer 정태인의 기술 블로그입니다. 프론트엔드 개발 경험과 인사이트를 공유합니다.',
+    title,
+    description,
     type: 'website',
     url: 'https://jungtaeinn.github.io',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'jungtaeinn.github.io - Frontend Engineer Blog',
-    description: 'Frontend Engineer 정태인의 기술 블로그입니다.',
+    title,
+    description,
   },
   alternates: {
     canonical: 'https://jungtaeinn.github.io',
@@ -44,7 +51,7 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  const posts = getSortedPostsData();
+  const posts = getPostSummaries();
 
   return (
     <>
@@ -53,7 +60,7 @@ export default function HomePage() {
         data={{
           name: 'jungtaeinn.github.io',
           url: 'https://jungtaeinn.github.io',
-          description: 'Frontend Engineer 정태인의 기술 블로그입니다. React, Next.js, TypeScript, Monorepo 아키텍처, 성능 최적화 등 프론트엔드 개발 경험과 인사이트를 공유합니다.',
+          description,
           author: 'jungtaeinn',
         }}
       />

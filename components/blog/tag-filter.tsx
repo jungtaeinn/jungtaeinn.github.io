@@ -1,6 +1,6 @@
 'use client';
 
-import { Badge } from '@/components/ui/badge';
+import { badgeVariants } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { X } from 'lucide-react';
 
@@ -11,11 +11,11 @@ interface TagFilterProps {
   onClearAll: () => void;
 }
 
-export default function TagFilter({ 
-  tags, 
-  selectedTags, 
-  onTagToggle, 
-  onClearAll 
+export default function TagFilter({
+  tags,
+  selectedTags,
+  onTagToggle,
+  onClearAll
 }: TagFilterProps) {
   if (tags.length === 0) return null;
 
@@ -35,26 +35,30 @@ export default function TagFilter({
           </Button>
         )}
       </div>
-      
+
       <div className="flex flex-wrap gap-1.5 sm:gap-2">
         {tags.map((tag) => {
           const isSelected = selectedTags.includes(tag);
           return (
-            <Badge
+            <button
               key={tag}
-              variant={isSelected ? "default" : "outline"}
-              className="cursor-pointer transition-colors hover:bg-primary/80 text-xs"
+              type="button"
+              aria-pressed={isSelected}
+              className={badgeVariants({
+                variant: isSelected ? 'default' : 'outline',
+                className: 'max-w-full break-words whitespace-normal hover:bg-primary hover:text-primary-foreground',
+              })}
               onClick={() => onTagToggle(tag)}
             >
               {tag}
               {isSelected && (
                 <X className="h-3 w-3 ml-1" />
               )}
-            </Badge>
+            </button>
           );
         })}
       </div>
-      
+
       {selectedTags.length > 0 && (
         <div className="text-xs sm:text-sm text-muted-foreground">
           {selectedTags.length}개 태그가 선택됨

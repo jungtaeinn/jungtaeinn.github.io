@@ -1,4 +1,6 @@
+import { jobTitle } from '@/lib/profile';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Github, Linkedin, Instagram, Mail } from 'lucide-react';
 import VisitorCounter from '@/components/ui/visitor-counter';
 
@@ -37,8 +39,12 @@ export default function HeroSection() {
 
         {/* 서브타이틀 */}
         <p className="text-sm text-muted-foreground mb-2 max-w-md mx-auto">
-          Senior Frontend Engineer | AI Engineer | Speaker at Datadog
+          {jobTitle}
         </p>
+
+        <Link href="/about/#agentic-geo" className="mb-3 inline-block text-sm text-primary hover:underline">
+          아모레퍼시픽에서 만들고 있는 Agentic GEO →
+        </Link>
 
         {/* 방문자 수 */}
         <div className="mb-4">

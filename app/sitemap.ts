@@ -16,8 +16,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   
   // 포스트 URL 생성
   const postUrls = posts.map((post) => ({
-    url: `${baseUrl}/posts/${post.slug}`,
-    lastModified: new Date(post.date),
+    url: `${baseUrl}/posts/${post.slug}/`,
+    lastModified: new Date(post.updated ?? post.date),
     changeFrequency: 'monthly' as const,
     priority: 0.8,
   }));
@@ -31,13 +31,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${baseUrl}/about`,
+      url: `${baseUrl}/about/`,
       lastModified: new Date(),
       changeFrequency: 'monthly' as const,
       priority: 0.9,
     },
     {
-      url: `${baseUrl}/posts`,
+      url: `${baseUrl}/posts/`,
       lastModified: new Date(),
       changeFrequency: 'daily' as const,
       priority: 0.9,

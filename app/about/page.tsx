@@ -1,3 +1,5 @@
+import { jobTitle } from '@/lib/profile';
+import AgenticGeo from './agentic-geo';
 import Image from 'next/image';
 import type { Metadata } from 'next';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -5,18 +7,22 @@ import { Badge } from '@/components/ui/badge';
 import { PersonStructuredData } from '@/components/seo/structured-data';
 import { Github, Mail, Linkedin, Instagram, MapPin, Calendar, FileText, ExternalLink } from 'lucide-react';
 
+const title = `About - jungtaeinn | ${jobTitle}`;
+const description = '아모레퍼시픽에서 Agentic GEO의 핵심 AI 에이전트를 설계·개발하고 전사 브랜드 도입을 총괄하는 정태인입니다.';
+
 /**
  * About 페이지 메타데이터
  * @description SEO 최적화를 위한 About 페이지 메타데이터
  */
 export const metadata: Metadata = {
-  title: 'About - jungtaeinn | Senior Frontend Engineer | AI Engineer | Speaker at Datadog',
-  description: 'Senior Frontend & AI Engineer 정태인입니다. React, Next.js, TypeScript를 활용한 프론트엔드 설계/개발과 AI 기반 자동화 시스템 구축을 담당하고 있습니다. Frontend 코어 설계, Monorepo 아키텍처, 성능 최적화, AI 자동화, SEO/GEO에 관심이 많습니다.',
+  title,
+  description,
   keywords: [
+    'Applied AI Engineer',
+    'Project Manager',
+    'Agentic GEO',
     '정태인',
     'JungTaeInn',
-    'Senior Frontend Engineer',
-    'AI Engineer',
     'Speaker at Datadog',
     'React Developer',
     'Next.js Developer',
@@ -31,8 +37,8 @@ export const metadata: Metadata = {
     'GEO'
   ],
   openGraph: {
-    title: 'About - jungtaeinn | Frontend Engineer',
-    description: 'Frontend Engineer 정태인입니다. React, Next.js, TypeScript를 활용한 프론트엔드 설계/개발을 담당하고 있습니다.',
+    title,
+    description,
     type: 'profile',
     url: 'https://jungtaeinn.github.io/about',
     images: [
@@ -46,8 +52,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary',
-    title: 'About - jungtaeinn | Frontend Engineer',
-    description: 'Frontend Engineer 정태인입니다. React, Next.js, TypeScript 기반의 Frontend Engineer 입니다.',
+    title,
+    description,
     images: ['https://jungtaeinn.github.io/images/profile.png'],
   },
   alternates: {
@@ -61,9 +67,9 @@ export default function AboutPage() {
       {/* 구조화된 데이터 추가 */}
       <PersonStructuredData
         data={{
-          name: 'jungtaeinn',
-          jobTitle: 'Frontend Engineer',
-          description: 'AMOREPACIFIC에서 React, Next.js, TypeScript를 활용한 프론트엔드 개발을 담당하고 있습니다. Monorepo 아키텍처 설계, 성능 최적화, AI 자동화에 관심이 많습니다.',
+          name: '정태인',
+          jobTitle,
+          description,
           url: 'https://jungtaeinn.github.io',
           email: 'asgard5493@gmail.com',
           image: 'https://jungtaeinn.github.io/images/profile.png',
@@ -73,6 +79,9 @@ export default function AboutPage() {
             'https://instagram.com/_jungtaeinn',
           ],
           knowsAbout: [
+            'Generative Engine Optimization',
+            'AI Agents',
+            'Project Management',
             '정태인',
             '프론트엔드',
             '프론트엔드 개발자',
@@ -93,12 +102,12 @@ export default function AboutPage() {
         }}
       />
 
-      <div className="py-16 sm:py-20 lg:py-24">
+      <div className="py-8 sm:py-12 lg:py-16">
         <div className="max-w-4xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-12">
           {/* Profile Section */}
           <div className="lg:col-span-1">
-            <div className="sticky top-24">
+            <div className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
               <Card>
                 <CardHeader className="text-center">
                   <div className="relative mx-auto w-32 h-32 mb-4">
@@ -112,9 +121,12 @@ export default function AboutPage() {
                     />
                   </div>
                   <CardTitle className="text-2xl">JungTaeInn</CardTitle>
-                  <p className="text-muted-foreground">Senior Frontend Engineer</p>
+                  <p className="text-sm text-muted-foreground text-balance">{jobTitle}</p>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <details className="peer lg:hidden">
+                  <summary className="cursor-pointer px-6 pb-5 text-center text-sm text-primary">경력 · 학력 · 기술 스택 · 연락처</summary>
+                </details>
+                <CardContent className="hidden space-y-4 peer-open:block lg:block">
                   <div className="flex items-center gap-2 text-sm">
                     <MapPin className="h-4 w-4 text-muted-foreground" />
                     <span>Seoul, Korea</span>
@@ -140,7 +152,7 @@ export default function AboutPage() {
                           />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="font-medium text-sm">Senior Frontend Engineer</div>
+                          <div className="font-medium text-sm text-balance">{jobTitle}</div>
                           <div className="text-xs text-muted-foreground">AMOREPACIFIC</div>
                           <div className="text-xs text-muted-foreground">2020.07 - Present</div>
                         </div>
@@ -259,7 +271,7 @@ export default function AboutPage() {
                     <div className="space-y-2">
                       <h4 className="font-semibold">Tech Stack</h4>
                       <div className="flex flex-wrap gap-1">
-                        {['Architecture Design', 'DT', 'AX', 'AI', 'TypeScript', 'React', 'Next.js', 'JavaScript', 'Node.js', 'Python', 'Java',
+                        {['AI Agents', 'RAG', 'Vision LLM', 'AI Search', 'Architecture Design', 'DT', 'AX', 'AI', 'TypeScript', 'React', 'Next.js', 'JavaScript', 'Node.js', 'Python', 'Java',
                           'Vite', 'TanStack', 'Zustand', 'Redux', 'MobX',
                           'Tailwind CSS', 'Radix UI', 'OpenAI Apps SDK', 'ACP', 'MCP', 'Schema.org',
                           'Jest', 'Playwright', 'Docker', 'k8s', 'Pnpm'].map((tech) => (
@@ -380,11 +392,12 @@ export default function AboutPage() {
                   </div>
                   <div>
                     <h2 className="text-2xl font-bold text-primary">AMOREPACIFIC</h2>
-                    <p className="text-sm text-muted-foreground">2020.07 - Present | Senior Frontend Engineer | AI Engineer</p>
+                    <p className="text-sm text-muted-foreground">2020.07 - Present | {jobTitle}</p>
                   </div>
                 </div>
                 <div className="space-y-6">
-                  
+                <AgenticGeo />
+
                 {/* RAG 기반 코드리뷰 AI 에이전트 설계 및 개발 */}
                 <Card className="border-l-4 border-primary">
                     <CardHeader>

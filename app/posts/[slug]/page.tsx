@@ -29,8 +29,10 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
     };
   }
 
+  const url = `https://jungtaeinn.github.io/posts/${slug}/`;
   return {
     title: post.title,
+    alternates: { canonical: url },
     description: post.excerpt,
     keywords: post.tags,
     authors: [{ name: '정태인' }],
@@ -38,14 +40,14 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
       title: post.title,
       description: post.excerpt,
       type: 'article',
+      url,
+      modifiedTime: post.updated,
       publishedTime: post.date,
       authors: ['정태인'],
       tags: post.tags,
       images: post.coverImage ? [
         {
           url: post.coverImage,
-          width: 1200,
-          height: 630,
           alt: post.title,
         },
       ] : undefined,
@@ -78,13 +80,13 @@ export async function generateStaticParams() {
 export default async function PostPage({ params }: PostPageProps) {
   const { slug } = await params;
   const post = getPostData(slug);
-  
+
   if (!post) {
     notFound();
   }
 
   const content = await markdownToHtml(post.content);
-  const postUrl = `https://jungtaeinn.github.io/posts/${slug}`;
+  const postUrl = `https://jungtaeinn.github.io/posts/${slug}/`;
 
   return (
     <>
@@ -95,8 +97,8 @@ export default async function PostPage({ params }: PostPageProps) {
           description: post.excerpt,
           author: 'jungtaeinn',
           datePublished: post.date,
-          dateModified: post.date,
-          image: post.coverImage,
+          dateModified: post.updated ?? post.date,
+          image: post.coverImage && new URL(post.coverImage, postUrl).href,
           url: postUrl,
           keywords: post.tags,
         }}
@@ -109,7 +111,7 @@ export default async function PostPage({ params }: PostPageProps) {
         ]}
       />
 
-      <article className="py-16 sm:py-20 lg:py-24">
+      <article className="py-8 sm:py-12 lg:py-16">
         <div className="max-w-3xl mx-auto">
         {/* Header */}
         <header className="mb-8 sm:mb-12">
@@ -117,7 +119,7 @@ export default async function PostPage({ params }: PostPageProps) {
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-sm text-muted-foreground">
               <div className="flex items-center gap-1">
                 <Calendar className="h-4 w-4" />
-                <span>{formatDate(post.date)}</span>
+                <span>{formatDate(post.date)}{post.updated && ` · 수정 ${formatDate(post.updated)}`}</span>
               </div>
               {post.category && (
                 <>
@@ -126,11 +128,11 @@ export default async function PostPage({ params }: PostPageProps) {
                 </>
               )}
             </div>
-            
-            <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight leading-tight">
+
+            <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold tracking-tight leading-snug break-keep [overflow-wrap:anywhere]">
               {post.title}
             </h1>
-            
+
             {post.excerpt && (
               <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
                 {post.excerpt}
@@ -167,8 +169,8 @@ export default async function PostPage({ params }: PostPageProps) {
         )}
 
         {/* Content */}
-        <div 
-          className="prose-custom prose-sm sm:prose-base lg:prose-lg max-w-none"
+        <div
+          className="prose-custom prose-base lg:prose-lg max-w-none prose-img:rounded-lg"
           dangerouslySetInnerHTML={{ __html: content }}
         />
 

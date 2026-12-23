@@ -21,12 +21,19 @@ export interface PostData {
   slug: string;
   title: string;
   date: string;
+  updated?: string;
   excerpt: string;
   content: string;
   tags: string[];
   category: string;
   featured?: boolean;
   coverImage?: string;
+}
+
+export type PostSummary = Omit<PostData, 'content'>;
+
+export function getPostSummaries(): PostSummary[] {
+  return getSortedPostsData().map(({ content, ...summary }) => summary);
 }
 
 /**
@@ -138,11 +145,11 @@ export function getPostsByCategory(category: string): PostData[] {
 export function getAllTags(): string[] {
   const allPosts = getSortedPostsData();
   const tags = new Set<string>();
-  
+
   allPosts.forEach((post) => {
     post.tags?.forEach((tag) => tags.add(tag));
   });
-  
+
   return Array.from(tags).sort();
 }
 
@@ -153,12 +160,12 @@ export function getAllTags(): string[] {
 export function getAllCategories(): string[] {
   const allPosts = getSortedPostsData();
   const categories = new Set<string>();
-  
+
   allPosts.forEach((post) => {
     if (post.category) {
       categories.add(post.category);
     }
   });
-  
+
   return Array.from(categories).sort();
 }
