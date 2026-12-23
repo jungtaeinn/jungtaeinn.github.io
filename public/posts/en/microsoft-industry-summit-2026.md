@@ -71,19 +71,29 @@ I also coordinated with the brand’s marketing team and Microsoft’s forward d
 
 These days, I go from designing a data pipeline to thinking through a single line of brand copy and back to writing code. Every day is hectic, but I can’t remember a time when I’ve been happier as an engineer. Thank you to my colleagues at Sulwhasoo and Microsoft who designed and built this with me, and to everyone who believed in the project and supported us.
 
-## 📈 December 2026 update on the rollout
+## 📈 December 2026 update on AESTURA’s results and Sulwhasoo’s launch plans
 
-We’ve now deployed Agentic GEO on **the Sulwhasoo US and AESTURA Korea sites**. I traveled to the US for Sulwhasoo and handled communication with the local business team. The figures below compare traffic to AESTURA’s Korean site before and after rollout.
+### What we deployed on AESTURA’s Korean site
 
-| Visits from AI engines | Monthly average |
+Of the four agents we presented at the summit, **only the schema markup agent (FACTS)** went live on AESTURA’s Korean site. It automates the creation and optimization of JSON-LD that links product information to FAQs. I also recommended and implemented additional GEO improvements to help AI engines cite the brand’s official pages more often.
+
+We tracked three metrics separately before and after these changes. How often did a page **appear in AI search**? How often did an AI answer **cite it as a source**? How often did people **visit the site from an AI engine**?
+
+| Metric and reporting period | Before → After |
 | --- | ---: |
-| Before rollout | 1,114 visits |
-| After rollout | 1,682 visits |
-| Increase | **568 visits (+51%)** |
+| Visits from AI engines (monthly average) | 1,114 → 1,682<br>**+51%** |
+| Citations in Microsoft Copilot answers (monthly total) | 41 → 592<br>**≈14.4×** |
+| Google AI search impressions (daily average for each month) | 1,192 → 2,958<br>**+148%** |
 
-The figures combine ChatGPT, Gemini, Claude and Perplexity. **Visits from ChatGPT alone increased by 54%.**
+ChatGPT, Gemini, Claude and Perplexity together sent **568 more visits per month on average** to AESTURA’s site. **Visits from ChatGPT alone increased by 54%.** We counted Copilot citations and Google AI impressions separately from visits.
 
-Separately, AESTURA ranked first in skincare in <a href="https://www.newsworker.co.kr/news/articleView.html?idxno=519165" target="_blank" rel="noopener noreferrer">a study of AI brand recommendations reported by Newsworker</a>. The study looked at which brands AI systems recommended in their answers. The table above counts visits to AESTURA’s site from the four AI engines.
+AESTURA also ranked first in skincare in <a href="https://www.newsworker.co.kr/news/articleView.html?idxno=519165" target="_blank" rel="noopener noreferrer">AIBIX lab’s November study, reported by Newsworker</a>. This independent study looked at which brands AI systems recommended in their answers. The ranking is separate from the site metrics in the table.
+
+### Preparing for the full launch at Sulwhasoo
+
+Agentic GEO began with a proposal from Sulwhasoo. I worked with our product owner, Jihyun Min, and the Sulwhasoo team to shape the service. I traveled to the US and served as the point of contact for the local business team.
+
+The First Care Activating Serum example from Sulwhasoo’s US site illustrated how we improved the schema. For Sulwhasoo, we’re **targeting June 2027 for the full launch of all four agents**. They’ll work together to identify customer questions, generate content, publish schema markup and track citations.
 
 ---
 
@@ -91,6 +101,7 @@ Separately, AESTURA ranked first in skincare in <a href="https://www.newsworker.
 
 - <a href="https://www.microsoft.com/ko-kr/microsoft-industry-day/" target="_blank" rel="noopener noreferrer">Microsoft Industry Summit official program · Retail track</a>
 - <a href="https://lnkd.in/p/g53uqbQg" target="_blank" rel="noopener noreferrer">Original LinkedIn post and photos from the talk</a>
+- <a href="https://lnkd.in/p/gD76HSZf" target="_blank" rel="noopener noreferrer">LinkedIn · AESTURA’s GEO results and Sulwhasoo’s launch plans</a>
 - [About · My role and key achievements on Agentic GEO](/en/about/#agentic-geo)
 
 **🏷️ Tags**　#AgenticGEO #GEO #AIAgent #Microsoft #Sulwhasoo #Amorepacific

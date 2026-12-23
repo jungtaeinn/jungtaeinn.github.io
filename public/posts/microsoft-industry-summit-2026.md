@@ -71,19 +71,29 @@ PM으로서 더 많이 공부해야 했던 분야는 의외로 마케팅이었�
 
 데이터 파이프라인을 설계하다가 브랜드의 문장 하나를 고민하고, 다시 코드로 돌아오는 날들이 이어지고 있습니다. 하루하루 정신없이 바쁘지만 엔지니어로서 이렇게 행복한 시간이 또 있을까 싶습니다. 함께 설계하고 개발해 주신 설화수와 Microsoft 동료분들, 그리고 프로젝트를 믿고 지원해 주신 모든 분께 감사드립니다.
 
-## 📈 2026년 12월에 덧붙이는 도입 결과
+## 📈 2026년 12월에 덧붙이는 에스트라 성과와 설화수 출시 계획
 
-현재 Agentic GEO를 **설화수 미국 사이트와 에스트라 국내 사이트**에 적용했습니다. 설화수의 경우 제가 미국 출장과 현지 사업부와의 소통을 맡았습니다. 아래 수치는 에스트라 국내 사이트에서 도입 전후를 비교한 결과입니다.
+### 에스트라 국내 사이트에 적용한 범위
 
-| AI 엔진 경유 유입 | 월평균 |
+서밋에서 소개한 네 에이전트 중 에스트라 국내 공식 사이트에는 **스키마 마크업 AI 에이전트(FACTS)만** 적용했습니다. 제품 정보와 FAQ를 연결하는 JSON-LD의 생성과 최적화를 자동화했습니다. 이와 함께 AI 답변에서 공식 페이지의 인용률을 높이기 위한 추가 GEO 개선안을 제가 직접 제안하고 사이트에 반영했습니다.
+
+개선 전후를 비교할 때는 AI 검색 결과에 페이지가 **노출된 횟수**, AI가 답변의 출처로 페이지를 **인용한 횟수**, 고객이 AI를 통해 사이트를 **방문한 횟수**를 따로 살펴봤습니다.
+
+| 지표와 집계 기준 | 개선 전 → 개선 후 |
 | --- | ---: |
-| 도입 전 | 1,114건 |
-| 도입 후 | 1,682건 |
-| 증가분 | **568건 (+51%)** |
+| AI 경유 방문 수 (월평균) | 1,114 → 1,682<br>**+51%** |
+| Microsoft Copilot 답변 인용 수 (월별 합계) | 41 → 592<br>**약 14.4배** |
+| Google AI 검색 노출 수 (월별 일평균) | 1,192 → 2,958<br>**+148%** |
 
-ChatGPT, Gemini, Claude, Perplexity 네 곳을 합산한 수치이며, 이 가운데 **ChatGPT를 통한 유입은 54% 증가**했습니다.
+ChatGPT, Gemini, Claude, Perplexity를 통한 에스트라 사이트 방문은 **월평균 568건** 늘었습니다. 이 가운데 **ChatGPT를 통한 유입은 54% 증가**했습니다. Copilot 인용 수와 Google AI 노출 수는 방문 수에 합산하지 않았습니다.
 
-한편 <a href="https://www.newsworker.co.kr/news/articleView.html?idxno=519165" target="_blank" rel="noopener noreferrer">뉴스워커가 보도한 AI 브랜드 추천 조사</a>에서 에스트라는 스킨케어 부문 1위에 올랐습니다. 이 조사는 AI가 답변에서 어떤 브랜드를 추천하는지를 살펴봅니다. 위 표는 네 개 AI 엔진에서 에스트라 사이트로 유입된 방문 횟수를 보여줍니다.
+한편 <a href="https://www.newsworker.co.kr/news/articleView.html?idxno=519165" target="_blank" rel="noopener noreferrer">뉴스워커가 보도한 에이아이빅스랩의 11월 조사</a>에서 에스트라는 스킨케어 부문 1위에 올랐습니다. 이 순위는 AI가 답변에서 어떤 브랜드를 추천하는지 분석한 외부 조사 결과로, 위 표의 사이트 지표와는 별개입니다.
+
+### 설화수에서 준비하는 전체 서비스
+
+Agentic GEO는 설화수의 제안으로 시작했습니다. 프로젝트의 PO인 민지현 님, 설화수 팀과 함께 서비스 방향을 구체화했습니다. 저는 미국 출장과 현지 사업부와의 소통을 맡았습니다.
+
+서밋에서 보여드린 미국 사이트의 윤조에센스 사례는 스키마를 어떻게 개선했는지 설명하는 예시였습니다. 설화수에서는 고객의 질문을 찾는 일부터 콘텐츠 생성, 스키마 마크업 적용, 인용 측정까지 **네 에이전트를 연결한 전체 서비스를 2027년 6월에 출시하는 것을 목표로** 준비하고 있습니다.
 
 ---
 
@@ -91,6 +101,7 @@ ChatGPT, Gemini, Claude, Perplexity 네 곳을 합산한 수치이며, 이 가�
 
 - <a href="https://www.microsoft.com/ko-kr/microsoft-industry-day/" target="_blank" rel="noopener noreferrer">Microsoft Industry Summit 공식 프로그램 · 리테일 트랙</a>
 - <a href="https://lnkd.in/p/g53uqbQg" target="_blank" rel="noopener noreferrer">LinkedIn 원문과 발표 현장 사진</a>
+- <a href="https://lnkd.in/p/gD76HSZf" target="_blank" rel="noopener noreferrer">LinkedIn · 에스트라 GEO 개선 성과와 설화수 출시 계획</a>
 - [About · Agentic GEO에서 맡은 역할과 주요 성과](/about/#agentic-geo)
 
 **🏷️ 태그**　#AgenticGEO #GEO #AIAgent #Microsoft #Sulwhasoo #Amorepacific
