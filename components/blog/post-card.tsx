@@ -1,31 +1,54 @@
+import { author, localized, type Locale } from '@/lib/i18n';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowUpRight } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
-import { localized, type Locale } from '@/lib/i18n';
 import type { PostSummary } from '@/lib/posts';
 
-export default function PostCard({ post, locale }: { post: PostSummary; locale: Locale }) {
+interface PostCardProps {
+  post: PostSummary;
+  locale: Locale;
+}
+
+export default function PostCard({ post, locale }: PostCardProps) {
   return (
     <article className="group min-w-0">
-      <Link href={localized(locale, `/posts/${post.slug}/`)}
-        className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-sm transition-colors hover:border-primary focus-visible:outline-primary">
+      <Link href={localized(locale, `/posts/${post.slug}/`)} className="flex h-full flex-col">
+        {/* 커버 이미지 */}
         {post.coverImage && (
-          <div className="relative aspect-video overflow-hidden border-b bg-muted">
-            <Image src={post.coverImage} alt="" fill className="object-cover motion-safe:transition-transform motion-safe:duration-500 group-hover:scale-105" sizes="(max-width: 767px) 100vw, 416px" />
+          <div className="relative h-48 w-full overflow-hidden rounded-lg mb-4">
+            <Image
+              src={post.coverImage}
+              alt=""
+              fill
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
+              sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+            />
           </div>
         )}
-        <div className="flex flex-1 flex-col gap-3 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-semibold uppercase tracking-wide text-primary">{post.category}</span>
-            <time dateTime={post.date} className="text-muted-foreground">{formatDate(post.date, locale)}</time>
+
+        {/* 카테고리 */}
+        {post.category && (
+          <div className="mb-2">
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              {post.category}
+            </span>
           </div>
-          <h3 className="text-balance text-lg font-semibold leading-snug tracking-tight [overflow-wrap:anywhere] group-hover:text-primary">{post.title}</h3>
-          <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">{post.excerpt}</p>
-          <div className="mt-auto flex items-center gap-2 pt-2 text-xs text-muted-foreground">
-            {post.tags.slice(0, 2).map(tag => <span key={tag} className="rounded-md bg-muted px-2 py-1">#{tag}</span>)}
-            <ArrowUpRight className="ml-auto shrink-0 group-hover:text-primary" size={17} aria-hidden />
-          </div>
+        )}
+
+        {/* 제목 */}
+        <h3 className="text-lg font-bold mb-3 group-hover:text-primary transition-colors leading-snug [overflow-wrap:anywhere]">
+          {post.title}
+        </h3>
+
+        {/* 요약 */}
+        <p className="text-muted-foreground text-xs leading-relaxed mb-4 line-clamp-3">
+          {post.excerpt}
+        </p>
+
+        {/* 메타 정보 */}
+        <div className="mt-auto flex flex-wrap gap-x-1 items-center justify-between text-xs text-muted-foreground">
+          <span>{author[locale]}</span>
+          <time dateTime={post.date}>{formatDate(post.date, locale, locale === 'en' ? 'short' : 'long')}</time>
         </div>
       </Link>
     </article>

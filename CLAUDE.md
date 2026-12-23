@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Personal technical blog for Frontend Engineer 정태인 (Jung Taeinn). Built with **Next.js 16 App Router** using static site generation (SSG) and deployed to **GitHub Pages**. Content is written in Korean.
+Personal technical blog for Frontend Engineer 정태인 (Jung Taeinn). Built with **Next.js 16 App Router** using static site generation (SSG) and deployed to **GitHub Pages**. Content is published in both Korean and English.
 
 ## Commands
 
@@ -30,7 +30,7 @@ No test suite is configured.
 
 ## Blog Post Creation
 
-Posts go in `public/posts/<slug>.md`. Images go in `public/images/posts/<slug>/`.
+Follow AGENTS.md for every post. Write and update both `public/posts/<slug>.md` and `public/posts/en/<slug>.md` in full, including all examples, explanations and code. Review the pair, run `pnpm posts:pair` and `pnpm build`, then commit both editions and `posts.lock.json` together. Images go in `public/images/posts/<slug>/`.
 
 Frontmatter format:
 ```yaml
@@ -49,7 +49,7 @@ Key conventions:
 - Excerpt must be under 155 characters with relevant keywords
 - All images need descriptive alt text with keywords
 - External links use `target="_blank"` and `rel="noopener noreferrer"`
-- Internal links to other posts: `/posts/<slug>`
+- Internal links to other posts: `/posts/<slug>/` (Korean), `/en/posts/<slug>/` (English)
 - Reference `AGENT_SKILLS_BLOG_POST_CREATION.md` and `SEO_GUIDE.md` for detailed post creation and SEO guidelines
 
 ## Commit Message Format

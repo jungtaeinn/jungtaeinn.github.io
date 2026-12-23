@@ -1,57 +1,60 @@
 ---
-title: "AX in Motion: Talking about GEO with brand teams"
+title: "💬 Reflections on AX in Motion – Meeting brand teams at the GEO booth"
 date: "2026-06-05"
-excerpt: "What I learned as a developer at an Amorepacific event that brought together more than 500 colleagues across the business."
+excerpt: "What I learned as a developer from talking to brand teams about GEO at Amorepacific’s AX in Motion, an event attended by over 500 colleagues."
 tags: ["AX", "GEO", "Amorepacific", "AI"]
 category: "Conference"
 featured: true
 coverImage: "/images/posts/ax-in-motion-2026/booth.webp"
 ---
 
-## From a lectern to a booth
+## 🏢 From the stage to the booth
 
-At [our May seminar](/en/posts/technical-geo-seminar/) I had a microphone, a slide deck and a running order. This time I stood beside a monitor and talked to people as they walked by.
+At [my internal talk in May](/en/posts/technical-geo-seminar/), I had a microphone and a presentation I could walk through in order. This time, I stood beside a monitor and talked about GEO face to face with people as they stopped by.
 
-AX in Motion brought together teams working on AI in beauty, CRM, SAP and GEO. More than 500 people attended the event, from our chairman to colleagues who run the brands day to day.
-
-<figure>
-  <img src="/images/posts/ax-in-motion-2026/tour.webp" alt="The booth tour included GEO and AI beauty consultations" loading="lazy" />
-  <figcaption>The booth tour included GEO and AI beauty consultations</figcaption>
-</figure>
-
-## One screen, different questions
-
-When I explain GEO as a developer, I tend to begin with data collection and schema markup. Listening to the brand teams made me want to explain the platform in the order **they would use it**.
-
-Take a hypothetical marketer responsible for a newly launched moisturizer. Here’s how I’d walk them through the work we showed at the booth.
-
-### 1. Choose a topic
-
-The brand might want to tell the story of a new ingredient. Meanwhile, people on social media and in reviews keep asking whether the cream pills under makeup. A count of mentions of “cream” tells us very little. Seeing **when people plan to use it and what they’ll layer over it** tells us what to write about.
-
-### 2. Check what the brand can say
-
-One shopper’s experience doesn’t establish an official product claim. If the brand has guidance on how much to use and in what order, we can build an FAQ around it. Showing the source information alongside the draft gives the reviewer something specific to check.
+Amorepacific’s **AX in Motion** brought together projects that teams across the company were trying out, from beauty AX to CRM, SAP and GEO. **More than 500 colleagues** visited the event, including our chairman and business leads from the different brands.
 
 <figure>
-  <img src="/images/posts/ax-in-motion-2026/discussion.webp" alt="Discussing practical use cases with colleagues at AX in Motion" loading="lazy" />
-  <figcaption>Discussing practical use cases with colleagues at AX in Motion</figcaption>
+  <img src="/images/posts/ax-in-motion-2026/tour.webp" alt="Attendees exploring GEO and AI beauty consultations at Amorepacific’s AX in Motion" width="1200" height="800" loading="lazy" />
+  <figcaption>The booth tour brought AX projects from several teams together in one place</figcaption>
 </figure>
 
-### 3. Decide what to do after publishing
+## 💬 One screen, very different questions
 
-Now we can look at which questions lead AI engines to cite the page. If the page appears in answers about the order of application but is missing from answers about quantity, I’d start by checking the instructions on how much to use.
+When I explain GEO as a developer, I tend to start with data collection or schema markup. Listening to people from different brands made me wonder what would happen if I **explained the service in the order they actually do their work**.
 
-## A question I took back to my desk
+Take a marketer responsible for a newly launched cream. Here’s how the GEO workflow I demonstrated at the booth might fit into their day.
 
-I enjoyed hearing from colleagues as much as I enjoyed walking them through the demo. As a developer I spend a lot of time checking whether a feature works. Now I have another question to ask before I finish a screen.
+### 1. Choosing a topic for the next piece of content
 
-> Once a brand manager has seen this, what can they do next?
+Suppose the brand wants to introduce the ingredients in its new product, but people keep asking on social media and in reviews whether the cream pills under makeup. A count of how often people mention “cream” tells the marketer very little. What helps is seeing the actual phrases customers use to describe **when they want to use it and what they plan to pair it with**.
 
-Thanks to everyone who stopped by. Preparing a single booth gave me a welcome chance to see how many different teams do their work.
+### 2. Establishing what the brand can say
 
-[Next · Building Agentic GEO with Sulwhasoo](/en/posts/microsoft-industry-summit-2026/)
+One customer’s experience in a review can’t go straight into the official product description. If the brand provides guidance on how much to use and when to apply it, we can use that information to draft an FAQ. Showing the source information alongside the draft also helps the marketer see what to check.
 
-## Further reading
+<figure>
+  <img src="/images/posts/ax-in-motion-2026/discussion.webp" alt="Taeinn Jung walking colleagues through a use case on the screen at the AX in Motion booth" width="1200" height="800" loading="lazy" />
+  <figcaption>A chance to talk directly with the people who use what I build</figcaption>
+</figure>
 
-- <a href="https://lnkd.in/p/gfmJYe78" target="_blank" rel="noopener noreferrer">The original LinkedIn post and event photos</a>
+### 3. Deciding what to do after publication
+
+Once the content is live, we check which questions prompt AI systems to cite the page. If they cite it for questions about application order but leave it out for questions about quantity, we can start by checking whether we explain how much to use clearly enough.
+
+## 🙌 What I still need to work on as a developer
+
+I enjoyed hearing directly from colleagues at the booth as much as I enjoyed giving the demo. When I’m coding, I often focus on whether a feature works properly. After this event, I want to ask myself one more question every time I build a screen.
+
+> What can someone on the brand team do next after looking at this screen?
+
+Preparing a single booth gave me a valuable glimpse into how several teams work. Thank you to everyone who took time out of a busy day to stop by and talk.
+
+---
+
+## 🔗 Related links
+
+- <a href="https://lnkd.in/p/gfmJYe78" target="_blank" rel="noopener noreferrer">Original LinkedIn post and photos from AX in Motion</a>
+- [Next · Building Agentic GEO with Sulwhasoo](/en/posts/microsoft-industry-summit-2026/)
+
+**🏷️ Tags**　#AX #GEO #Amorepacific #AI

@@ -31,9 +31,9 @@ export default function PostList({ locale, posts, title, description, showLoadMo
   return (
     <div className="space-y-8">
       {(title || description) && (
-        <div className="flex items-baseline justify-between border-b pb-4">
+        <div className="text-center space-y-2">
           {title && (
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
               {title}
             </h2>
           )}
@@ -44,8 +44,8 @@ export default function PostList({ locale, posts, title, description, showLoadMo
           )}
         </div>
       )}
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
         {displayedPosts.map((post) => (
           <PostCard locale={locale} key={post.slug} post={post} />
         ))}

@@ -1,84 +1,86 @@
 ---
-title: "Speaking at Microsoft Industry Summit 2026: Building Agentic GEO with Sulwhasoo"
+title: "🎤 Speaking at Microsoft Industry Summit 2026 – Building Agentic GEO with Sulwhasoo"
 date: "2026-09-30"
 updated: "2026-12-23"
-excerpt: "How we connected four AI agents to turn customer questions into brand content and measure citations, from my perspective as PM and core developer."
+excerpt: "As PM and core developer for Sulwhasoo GEO, I helped design four agents with Microsoft to connect customer questions, publishing and citation tracking."
 tags: ["Agentic GEO", "GEO", "AI Agent", "Microsoft", "Sulwhasoo", "Amorepacific"]
 category: "Conference"
 featured: true
 coverImage: "/images/posts/microsoft-industry-summit-2026/agents.webp"
 ---
 
-## Brand visibility in AI search
+## 🎤 How brands compete in the age of AI search
 
-On September 30, 2026, I joined Jihyun Min, the product owner and architect of Sulwhasoo’s GEO project, on the retail stage at Microsoft Industry Summit at COEX in Seoul. We shared Amorepacific’s approach to generative engine optimization.
+On September 30, 2026, I presented Amorepacific’s GEO strategy in the retail track at **Microsoft Industry Summit** at COEX in Seoul alongside Jihyun Min, the product owner and architect of Sulwhasoo’s GEO project.
 
-I’d given an internal [technical GEO talk in May](/en/posts/technical-geo-seminar/) and met brand teams at [AX in Motion in June](/en/posts/ax-in-motion-2026/). In July I began working with Microsoft engineers as the project manager and a core developer of Agentic GEO.
+In May, I gave an internal talk on [designing and implementing technical GEO](/en/posts/technical-geo-seminar/). In June, I met people from several brand teams at [our AX in Motion booth](/en/posts/ax-in-motion-2026/). Since July, I’ve been building the platform with Microsoft engineers as **the project manager and a core developer of Agentic GEO**.
 
 What I most wanted to explain on stage was why we connected four agents.
 
-> We found a customer question and published a page that answers it. How do we decide what to write next and which pages to revise?
+> We’ve found a question customers are asking and published an article that answers it. How do we decide what to write next and which articles to revise?
 
-## Four agents working in a loop
+## 🔄 Four agents, one loop
 
-Imagine a customer asks, “At what point in my routine should I use this serum?”
+Imagine a customer asking, “At what point in my skincare routine should I apply this serum?”
 
-### 1. FACTS · Product information and markup
+### 1. FACTS · Product information and schema markup
 
-The first agent gathers the product name, directions and other supporting details from the product page. It produces JSON-LD for that page and applies the markup to the site. We check that the structured data agrees with the brand’s published guidance.
+First, we gather the product name, instructions and other details from the product detail page (PDP) to support the answer. The schema generation agent creates structured data (JSON-LD) for the page and applies it to the site. At this stage, the key is making sure **the structured data matches the brand’s official guidance**.
 
-### 2. INTENT · The context behind a question
+### 2. INTENT · The context behind a customer’s search
 
-“Which step?”, “Before my toner?” and “Right after cleansing?” can express the same concern. We group questions from reviews and social posts by intent and associate them with the product information needed for an answer.
+On social media and in reviews, customers express the same concern in different ways. “Which step?” “Before toner?” “Right after cleansing?” We group these questions under the intent “order of application” and link them to the product information needed to answer them.
 
-### 3. CONTENT · An answer in the customer’s language
+### 3. CONTENT · Answering the customer’s question
 
-The agent uses those expressions and product details to draft FAQs and other content. In this example, the first sentence should tell the reader where the serum fits in their routine. We review the draft against the brand’s guidance before publishing.
+We use the customer’s own phrasing and the product details to create FAQs and other content that answers their questions. In this case, the first sentence should tell readers exactly when to apply the serum. We check that the explanation stays within the brand’s official guidance before publishing it on the site.
 
-### 4. MEASURE · What to work on next
+### 4. MEASURE · Using citations to decide what to do next
 
-We look at how AI engines answer related questions and which pages they cite. If our page is only cited when someone includes the exact product name, I’d check whether a customer unfamiliar with that name could find the same information.
+After publication, we check how AI engines answer related questions and which pages they cite. For example, if they only cite the official page when the question includes the product name, we revisit whether customers who don’t know the name can find the answer using their own words.
 
-The arrow on the slide loops back to the beginning because **the results change which questions and pages we work on next**.
-
-<figure>
-  <img src="/images/posts/microsoft-industry-summit-2026/retail.webp" alt="Presenting the Sulwhasoo platform on the retail stage" loading="lazy" />
-  <figcaption>Presenting the Sulwhasoo platform on the retail stage</figcaption>
-</figure>
-
-## Being both PM and engineer
-
-The technical challenge was designing a multi-agent system with AI Search, retrieval-augmented generation and vision language models. We used a medallion architecture for the data pipeline. I also used AI directly in planning, design, implementation and testing.
-
-The subject I had to study most as a PM was marketing. There are many ways to explain when to apply a serum. Which one sounds natural to a Sulwhasoo customer? I had to understand the brand before I could discuss what a good answer looked like.
-
-I worked with the brand’s marketing team and Microsoft’s forward deployed engineers to agree on what to build first and how to check it.
+That’s why the arrow on the slide loops back to the beginning. **We use the results to prioritize which questions to address and which content to improve next.**
 
 <figure>
-  <img src="/images/posts/microsoft-industry-summit-2026/sulwhasoo.webp" alt="The Sulwhasoo booth at COEX" loading="lazy" />
-  <figcaption>The Sulwhasoo booth at COEX</figcaption>
+  <img src="/images/posts/microsoft-industry-summit-2026/retail.webp" alt="Taeinn Jung presenting Sulwhasoo’s GEO work in the retail track at Microsoft Industry Summit" width="1200" height="960" loading="lazy" />
+  <figcaption>The retail session introducing Sulwhasoo’s GEO agent platform</figcaption>
 </figure>
 
-Some days I go from designing a data pipeline to thinking through one sentence of brand copy, then back to code. It’s busy, but I can’t remember a time when I’ve been happier as an engineer. I’m grateful to the Sulwhasoo and Microsoft colleagues who designed and built this with me and to everyone who supported the project.
+## 🛠️ Working as both PM and core developer
 
-## December 2026 update
+As an engineer, my biggest challenges were designing a multi-agent system using AI Search, RAG and vision language models, and organizing data collection and processing around a medallion architecture. I used AI myself at every stage, from product planning and design through development and testing.
 
-We’ve rolled out Agentic GEO to **Sulwhasoo US and AESTURA Korea**. I traveled to the US and handled communication with the local Sulwhasoo team. Here’s the before-and-after comparison for AESTURA’s Korean site.
+To my surprise, the subject I had to study most as a PM was marketing. Even when answering a straightforward question about application order, I found myself wondering which words would sound natural to a Sulwhasoo customer. I needed to understand the brand’s voice before I could discuss what good content looked like.
 
-| AI referral traffic | Monthly average |
+I also coordinated with the brand’s marketing team and Microsoft’s forward deployed engineers (FDEs) to decide what to build first and how to verify it.
+
+<figure>
+  <img src="/images/posts/microsoft-industry-summit-2026/sulwhasoo.webp" alt="Sulwhasoo’s exhibition space at Microsoft Industry Summit at COEX" width="1200" height="900" loading="lazy" />
+  <figcaption>The Sulwhasoo booth at Microsoft Industry Summit</figcaption>
+</figure>
+
+These days, I go from designing a data pipeline to thinking through a single line of brand copy and back to writing code. Every day is hectic, but I can’t remember a time when I’ve been happier as an engineer. Thank you to my colleagues at Sulwhasoo and Microsoft who designed and built this with me, and to everyone who believed in the project and supported us.
+
+## 📈 December 2026 update on the rollout
+
+We’ve now deployed Agentic GEO on **the Sulwhasoo US and AESTURA Korea sites**. I traveled to the US for Sulwhasoo and handled communication with the local business team. The figures below compare traffic to AESTURA’s Korean site before and after rollout.
+
+| Visits from AI engines | Monthly average |
 | --- | ---: |
 | Before rollout | 1,114 visits |
 | After rollout | 1,682 visits |
 | Increase | **568 visits (+51%)** |
 
-The total covers ChatGPT, Gemini, Claude and Perplexity. **ChatGPT referrals alone rose 54%.**
+The figures combine ChatGPT, Gemini, Claude and Perplexity. **Visits from ChatGPT alone increased by 54%.**
 
-Separately, AESTURA ranked first for skincare in a brand recommendation study covered by Newsworker. The study looked at which brands appeared in AI recommendations. Our figures count visits to the site from the four engines.
+Separately, AESTURA ranked first in skincare in <a href="https://www.newsworker.co.kr/news/articleView.html?idxno=519165" target="_blank" rel="noopener noreferrer">a study of AI brand recommendations reported by Newsworker</a>. The study looked at which brands AI systems recommended in their answers. The table above counts visits to AESTURA’s site from the four AI engines.
 
-[My role and project results](/en/about/#agentic-geo)
+---
 
-## Further reading
+## 🔗 Related links
 
-- <a href="https://www.newsworker.co.kr/news/articleView.html?idxno=519165" target="_blank" rel="noopener noreferrer">Newsworker’s coverage of the recommendation study (Korean)</a>
-- <a href="https://www.microsoft.com/ko-kr/microsoft-industry-day/" target="_blank" rel="noopener noreferrer">Microsoft Industry Summit retail program</a>
-- <a href="https://lnkd.in/p/g53uqbQg" target="_blank" rel="noopener noreferrer">Original LinkedIn post and photos</a>
+- <a href="https://www.microsoft.com/ko-kr/microsoft-industry-day/" target="_blank" rel="noopener noreferrer">Microsoft Industry Summit official program · Retail track</a>
+- <a href="https://lnkd.in/p/g53uqbQg" target="_blank" rel="noopener noreferrer">Original LinkedIn post and photos from the talk</a>
+- [About · My role and key achievements on Agentic GEO](/en/about/#agentic-geo)
+
+**🏷️ Tags**　#AgenticGEO #GEO #AIAgent #Microsoft #Sulwhasoo #Amorepacific

@@ -1,0 +1,46 @@
+{
+  "ai-code-review-agent-rag-pipeline.md": {
+    "ko": "44218f5676b83ae76021cb8d31c39f7d8f1d38c1551584e1d10da0c04bc579a8",
+    "en": "1db1a03e5cb202cfc8431093e1a1ce99e1f6e6c3d32d2be9a64e453d365242d1"
+  },
+  "amoremall-in-sdk-chatgpt-apps.md": {
+    "ko": "8d1ad1ae01637a892bdaf0ff19ea1df752464cf9c0ee804282904c65cf2c64d9",
+    "en": "ee6f1a863306fc62b78ad0c07676c1ad74880abe5a73f6f5560ffb70fa88f6fd"
+  },
+  "ax-in-motion-2026.md": {
+    "ko": "0eb3c217bc3b3e08b42f216b1bc8bcd6c498282a134b67a38a33f194b7137d00",
+    "en": "9604981d91e496480e0a5f9e0340cdd6b94858fe9e3504028973f733ddb41d02"
+  },
+  "datadog-live-seoul-2024.md": {
+    "ko": "5cb19ecda151e2e16ed4e58e3133d9c916d1159b19a83aa2a2b19af8a0a58d14",
+    "en": "efa9fc6fc9b017ab6bba020804c22b62d40eabe2a6f03615dd7241d1eb555ad7"
+  },
+  "frontend-architecture-turborepo.md": {
+    "ko": "eac251cbd4e55580fa2bed7513e7e15955784f1920ff2a5e9abdf076575295a3",
+    "en": "72cb2ed122f8f618309ddd9252abbe5cfa30f07b4a246ceb4c159d995117e033"
+  },
+  "geo-platform-architecture.md": {
+    "ko": "4c783f5fb0982ca747f0ca9ed941d9712c76aea5c602532ffbcd910258543985",
+    "en": "e6f60f639d7a54dc526b8ae8fda91c975815a16a7bbcf5cd6afc08a274a05bff"
+  },
+  "microsoft-industry-summit-2026.md": {
+    "ko": "ec1e1dfba500f7c651586688a053a02cbd083f153ed91528443af45bae59b8be",
+    "en": "e3398e740abadf765aa00b11945b4d6bf0e91a885f970cf718b2d39777fa7ab4"
+  },
+  "open-persona-desktop-ai-agent.md": {
+    "ko": "8911bfebdfcdfea228c937d2a8b4eca537749958c83d691dac76df513e48a719",
+    "en": "33514d5718a1b6cc12477335044486ae020bf8eaf84aa85d52a22f305fb21a77"
+  },
+  "open-persona-v2-rag-orchestration.md": {
+    "ko": "5873d05a95b6e8450e0a87b8c35348f889d23c208028eb4b75231acdc2516376",
+    "en": "95f7402689a54862569c5940f26fdf921e9ed20bfe260c3e54f14b5d9e8f948b"
+  },
+  "team-lead-dashboard-jira-gitlab-scoring.md": {
+    "ko": "47b0511bf4016b32c6da4dd8d68ba6f7b6e4d0ab8ea06b12dca9c24d87ddaab3",
+    "en": "8691c91dad17d19f313d9ad7c0170c5142e6d927e3960f5a6bec154352ecb0a1"
+  },
+  "technical-geo-seminar.md": {
+    "ko": "6ed372cda5ed652fd5e49be5fec7cc3020e6312fb7fb24a4de5d425562a62b02",
+    "en": "82bece263fe6c500392f612eaae9dfc3a62b02eb1a595121130a648ea7203349"
+  }
+}

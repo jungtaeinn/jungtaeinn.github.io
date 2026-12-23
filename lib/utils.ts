@@ -18,21 +18,21 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 /**
- * 날짜 문자열을 한국어 형식으로 포맷팅
+ * 선택한 언어와 월 표기 방식에 맞게 날짜 포맷팅
  * @param {string} dateString - ISO 형식의 날짜 문자열
- * @returns {string} 한국어 형식의 날짜 문자열 (예: "2024년 1월 15일")
+ * @returns {string} 지역화된 날짜 문자열 (예: "2024년 1월 15일")
  * @example
  * ```typescript
  * formatDate('2024-01-15')
  * // 결과: "2024년 1월 15일"
  * ```
  */
-export function formatDate(dateString: string, locale: Locale = 'ko'): string {
+export function formatDate(dateString: string, locale: Locale = 'ko', month: 'short' | 'long' = 'long'): string {
   const date = new Date(dateString);
   return date.toLocaleDateString(locale === 'ko' ? 'ko-KR' : 'en-US', {
     timeZone: 'Asia/Seoul',
     year: 'numeric',
-    month: 'long',
+    month,
     day: 'numeric',
   });
 }
