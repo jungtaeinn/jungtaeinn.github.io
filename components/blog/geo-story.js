@@ -149,6 +149,17 @@ function updateTour(track, progress) {
         });
     }
 }
+// Count the approach and departure as part of each mobile sequence. Only
+// the middle of the sequence needs extra space for the sticky illustration.
+function scrollRange(track, sticky, zoom, count) {
+    const rect = track.getBoundingClientRect();
+    const top = parseFloat(getComputedStyle(sticky).top) * zoom;
+    const room = mobileLayout.matches ? Math.min(count * 136 * zoom, Math.max(0, top - 76)) : 0;
+    return {
+        distance: top + room - rect.top,
+        travel: Math.max(1, rect.height - sticky.getBoundingClientRect().height + 2 * room)
+    };
+}
 /** Move to the selected result on the same scroll track as the tablet and notes. */
 function selectChannel(button) {
     const track = button.closest('.tour-track');
@@ -156,9 +167,8 @@ function selectChannel(button) {
     if (!track || !sticky)
         return;
     const progress = (Number(button.dataset.frame) + 0.5) / Number(track.dataset.count);
-    const travel = track.getBoundingClientRect().height - sticky.getBoundingClientRect().height;
-    window.scrollTo({top:scrollY + track.getBoundingClientRect().top -
-      parseFloat(getComputedStyle(sticky).top)*scale() + travel*progress, behavior:'instant'});
+    const {distance, travel} = scrollRange(track, sticky, scale(), Number(track.dataset.count));
+    window.scrollTo({top:scrollY - distance + travel*progress, behavior:'instant'});
 }
 /** Play the visible example until the viewer chooses a frame. */
 function startCycle(root, select) {
@@ -781,17 +791,14 @@ function update(){
   // A hidden sticky element has no usable offset for slide selection.
   const zoom=scale();
   if(!zoom || !page.isConnected)return;
-  const map=stage.closest('.sheet').getBoundingClientRect();
   const art=stage.closest('.geo-pin') || stage.closest('.markup-demo');
-  const remaining=Math.max(1,map.height-art.getBoundingClientRect().height);
-  const progress=(parseFloat(getComputedStyle(art).top)*zoom-map.top)/remaining;
+  const map=scrollRange(stage.closest('.sheet'),art,zoom,4);
+  const progress=map.distance/map.travel;
   for(const item of tracks){
     const {track}=item;
     const sticky=slots.get(item.sticky) || item.sticky;
-    const rect=track.getBoundingClientRect();
-    const travel=rect.height-sticky.getBoundingClientRect().height;
-    const distance=parseFloat(getComputedStyle(sticky).top)*zoom-rect.top;
-    item.next=Math.max(-1,Math.min(2,distance/Math.max(1,travel)));
+    const {distance,travel}=scrollRange(track,sticky,zoom,Number(track.dataset.count));
+    item.next=Math.max(-1,Math.min(2,distance/travel));
   }
   if(Number.isFinite(progress))alignSchema(Math.max(0,Math.min(1,progress)));
   for(const item of tracks){

@@ -5138,8 +5138,14 @@ header{height:var(--view);gap:0;padding:0;--copy:clamp(278px,34vh,446px);--hint:
 .geo-entry dialog {zoom:calc(1 / var(--scale));overscroll-behavior:contain}
 @media (max-width: 700px) {
   .geo-entry {-webkit-text-size-adjust:none;text-size-adjust:none}
-  .geo-entry .tour-track {--travel:30svh}
-  .geo-entry .manual .sheet[data-scene="markup"] {height:calc(920px + 115svh / var(--scale))}
+  /* Budget scroll space in the same 1440px coordinates as the artwork. */
+  .geo-entry {--step-space:56px}
+  .geo-entry .manual main {gap:96px}
+  .geo-entry .tour-track {height:calc(var(--device-height) + var(--steps) * var(--step-space))}
+  .geo-entry .manual .sheet[data-scene="markup"] {
+    --device-height:920px;
+    height:calc(var(--device-height) + 4 * var(--step-space));
+  }
   .geo-entry .manual .tour-device, .geo-entry .manual .sheet .story-copy {animation:none}
 }
 .film-wrapper {position:relative;flex:none}
@@ -5155,7 +5161,10 @@ header{height:var(--view);gap:0;padding:0;--copy:clamp(278px,34vh,446px);--hint:
 .geo-cover .geo-desktop {width:1440px}
 .geo-cover header {height:auto;padding:24px 0 0}
 .geo-cover .story-film {width:1344px;height:756px}
-.geo-entry .geo-pin {position:sticky;top:calc(86px / var(--scale))}
+.geo-entry .geo-pin {
+  position:sticky;
+  top:max(calc(76px / var(--scale)),calc((50svh + 36px) / var(--scale) - var(--device-height) / 2));
+}
 .geo-entry .geo-desktop :is(.tour-sticky,.markup-demo) {position:relative;top:0}
 .geo-entry .geo-desktop dialog {zoom:1}
 @media(max-width:700px){
