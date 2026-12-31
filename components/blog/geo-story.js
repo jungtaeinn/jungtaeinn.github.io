@@ -166,25 +166,24 @@ function updateTour(track, progress) {
         });
     }
 }
-// Count the approach and departure as part of each mobile sequence. Only
-// the middle of the sequence needs extra space for the sticky illustration.
-function scrollRange(track, sticky, zoom, count) {
-    const rect = track.getBoundingClientRect();
-    const top = parseFloat(getComputedStyle(sticky).top) * zoom;
-    const room = mobileLayout.matches ? Math.min(count * 152 * zoom, Math.max(0, top - 76)) : 0;
+// Each mobile rail holds one screen in place while its steps advance.
+function scrollRange(track, sticky, zoom) {
+    const rail = sticky.closest('.geo-rail');
+    const rect = (rail || track).getBoundingClientRect();
+    const panel = rail ? rail.firstElementChild : sticky;
     return {
-        distance: top + room - rect.top,
-        travel: Math.max(1, rect.height - sticky.getBoundingClientRect().height + 2 * room)
+        distance: parseFloat(getComputedStyle(panel).top) * zoom - rect.top,
+        travel: Math.max(1, rect.height - panel.getBoundingClientRect().height)
     };
 }
 /** Move to the selected result on the same scroll track as the tablet and notes. */
 function selectChannel(button) {
     const track = button.closest('.tour-track');
-    const sticky = button.closest('.geo-pin') || button.closest('.tour-sticky');
+    const sticky = button.closest('.tour-sticky');
     if (!track || !sticky)
         return;
     const progress = (Number(button.dataset.frame) + 0.5) / Number(track.dataset.count);
-    const {distance, travel} = scrollRange(track, sticky, scale(), Number(track.dataset.count));
+    const {distance, travel} = scrollRange(track, sticky, scale());
     cancelSwipe();
     // Explicit channel selections should not wait for a scroll transition.
     pacing.delete(track);
@@ -323,7 +322,7 @@ function observeReveal(row) {
 }
 
 page.querySelector('.film-guide').onclick=()=>{
-  const first=page.querySelector('main .sheet');
+  const first=page.querySelector('.geo-rail') || page.querySelector('main .sheet');
   first.tabIndex=-1;
   first.focus({preventScroll:true});
   jump(first);
@@ -640,14 +639,8 @@ page.querySelectorAll('.schema-field, .chat-sources, .swot-tabs').forEach(row=>c
 // Lay out complete scenes at desktop size before scaling. WebKit's minimum
 // font size otherwise reflows small text independently of the artwork.
 const mobileLayout=matchMedia('(max-width: 700px)');
-const sections=page.querySelectorAll([
-  ':scope > header',
-  '.sheet:not(:has(.tour-track, .markup-demo))',
-  '.sheet:has(.tour-track) > .story-copy',
-  '.sheet:has(.tour-track) > .story-art > .story-copy',
-  '.tour-sticky', '.markup-demo'
-].join(','));
-const slots=new Map();
+const cards = [];
+const restoreCards = [];
 const pendingSizes=new Map();
 const sizes=new ResizeObserver(entries=>{
   for(const {target,contentRect} of entries){
@@ -658,26 +651,62 @@ const sizes=new ResizeObserver(entries=>{
 function resetLayout(){
   sizes.disconnect();
   pendingSizes.clear();
-  for(const [section,slot] of slots)slot.replaceWith(section);
-  slots.clear();
+  for(const restore of restoreCards.splice(0).reverse())restore();
+  cards.length=0;
+}
+function wrapCard(nodes, cover=false) {
+  const slot=document.createElement('div');
+  const content=document.createElement('div');
+  const panel=document.createElement('div');
+  const rail=document.createElement('div');
+  slot.className=cover?'geo-slot geo-cover':'geo-slot';
+  content.className='geo-desktop';
+  panel.className='geo-panel';
+  rail.className='geo-rail';
+  const outer=cover?slot:rail;
+  nodes[0].before(outer);
+  if(!cover){
+    rail.append(panel);
+    panel.append(slot);
+  }
+  slot.append(content);
+  content.append(...nodes);
+  if(!cover){
+    const track=content.querySelector('.tour-track, .markup-demo');
+    const count=track?Number(track.dataset.count || 4):1;
+    rail.style.setProperty('--stops',count>1?count:0);
+    cards.push({rail,panel,track,count});
+  }
+  slot.style.height=content.offsetHeight+'px';
+  sizes.observe(content);
+  restoreCards.push(()=>outer.replaceWith(...nodes));
 }
 function arrange(){
   resetLayout();
   if(!mobileLayout.matches)return;
-  for(const section of sections){
-    const slot=document.createElement('div');
-    const content=document.createElement('div');
-    slot.className='geo-slot';
-    content.className='geo-desktop';
-    if(section.matches('.tour-sticky,.markup-demo'))slot.classList.add('geo-pin');
-    if(section.matches('header'))slot.classList.add('geo-cover');
-    section.before(slot);
-    slot.append(content);
-    content.append(section);
-    slots.set(section,slot);
-    slot.style.height=content.offsetHeight+'px';
-    sizes.observe(content);
+  wrapCard([page.querySelector(':scope > header')],true);
+  for(const sheet of page.querySelectorAll('.sheet')){
+    if(sheet.dataset.scene!=='answer'){
+      wrapCard([...sheet.children]);
+      continue;
+    }
+    // The audit, its supporting evidence and the results are separate
+    // illustrations in this chapter. Keep the caption with its illustration.
+    const [audit,copy,results]=sheet.children;
+    const next=results.querySelector('.tour-track');
+    results.after(next);
+    restoreCards.push(()=>results.append(next));
+    wrapCard([audit]);
+    wrapCard([copy,results]);
+    wrapCard([next]);
   }
+  cards.forEach(({panel},index)=>{
+    const number=document.createElement('span');
+    number.className='geo-index';
+    number.setAttribute('aria-hidden','true');
+    number.textContent=String(index+1).padStart(2,'0')+' / '+cards.length;
+    panel.append(number);
+  });
 }
 mobileLayout.addEventListener('change',()=>{arrange();schedule()},{signal});
 cleanup.push(resetLayout);
@@ -839,35 +868,27 @@ arrange();
 // Use the same scroll coordinates as the progress meters and channel buttons.
 // Each phone gesture chooses one destination, regardless of flick velocity.
 function swipeTargets() {
-  const zoom = scale();
-  const y = window.scrollY;
-  let up, down;
-  for (const pin of page.querySelectorAll('.geo-pin')) {
-    const track = pin.closest('.tour-track') || pin.closest('.sheet');
-    const count = Number(track.dataset.count || 4);
-    const {distance, travel} = scrollRange(track, pin, zoom, count);
-    const stride = travel / count;
-    const first = y - distance + stride / 2;
-    const last = first + stride * (count - 1);
-    // Between chapters, land on the next cover or previous final frame.
-    if (distance < 0) {
-      down = {y:first,track,index:0};
-      break;
-    }
-    if (distance > travel) {
-      up = {y:last,track,index:count-1};
-      continue;
-    }
-    const current = track.dataset.count ? Number(track.dataset.step) : lastMap;
-    if (current > 0) up = {y:first + (current - 1) * stride,track,index:current-1};
-    if (current < count - 1) {
-      down = {y:first + (current + 1) * stride,track,index:current+1};
-      break;
+  const zoom=scale();
+  const y=window.scrollY;
+  const stops=[];
+  for(const {rail,panel,track,count} of cards){
+    const {distance,travel}=scrollRange(rail,panel,zoom);
+    const start=y-distance;
+    for(let index=0;index<count;index++){
+      const offset=count===1?0:(index+0.5)*travel/count;
+      stops.push({y:start+offset,track,index});
     }
   }
-  // Allow normal scrolling in the introduction and below the final sequence.
-  const reach = innerHeight * 0.65;
-  return {up: up && y - up.y <= reach ? up : undefined, down: down && down.y - y <= reach ? down : undefined};
+  // A partial drag or browser restoration can leave us between stops.
+  // Always advance relative to the nearest settled card.
+  let nearest=0;
+  for(let i=1;i<stops.length;i++){
+    if(Math.abs(stops[i].y-y)<Math.abs(stops[nearest].y-y))nearest=i;
+  }
+  if(!stops.length)return {};
+  if(y<stops[0].y-12)return {down:stops[0]};
+  if(y>stops.at(-1).y+12)return {up:stops.at(-1)};
+  return {up:stops[nearest-1],down:stops[nearest+1]};
 }
 let swipe, motionFrame = 0;
 function stopMotion() {
@@ -886,8 +907,16 @@ function followSwipe(time) {
   const dt = Math.min(48, Math.max(1, time - swipe.time));
   swipe.time = time;
   const remaining = swipe.goal - swipe.position;
-  const ease = 1 - Math.exp(-dt / (swipe.released ? 58 : 32));
-  swipe.position += remaining * ease;
+  if (swipe.landing) {
+    // A chapter change travels a whole viewport. Ease into that longer move
+    // rather than applying the short in-card response to hundreds of pixels.
+    const {from,start}=swipe.landing;
+    const t=Math.min(1, Math.max(0,(time-start)/380));
+    swipe.position = from + (swipe.goal-from)*t*t*(3-2*t);
+  } else {
+    const ease = 1 - Math.exp(-dt / (swipe.released ? 58 : 32));
+    swipe.position += remaining * ease;
+  }
   const done = Math.abs(swipe.goal - swipe.position) < 0.6;
   if (done) swipe.position = swipe.goal;
   window.scrollTo({top:swipe.position, behavior:'instant'});
@@ -904,6 +933,7 @@ function moveTo(goal) {
 // Warm just the adjacent preview, using the step already identified at
 // touchstart. Avoid another set of layout reads during the gesture.
 function prepareFrame({track,index}) {
+  if(!track)return;
   const group = sceneImages.get(track.querySelector('.tour-glass'));
   if (!group?.near) return;
   for (const item of group.items) {
@@ -947,6 +977,9 @@ page.addEventListener('touchend', () => {
     return cancelSwipe();
   }
   swipe.released = true;
+  if (Math.abs(goal-swipe.position)>200) {
+    swipe.landing={from:swipe.position,start:performance.now()};
+  }
   moveTo(goal);
 }, {passive:true,signal});
 page.addEventListener('touchcancel',cancelSwipe,{passive:true,signal});
@@ -967,13 +1000,13 @@ function update(){
   clearTimeout(retryTimer);
   retryIn = Infinity;
   const now = performance.now();
-  const art=stage.closest('.geo-pin') || stage.closest('.markup-demo');
-  const map=scrollRange(stage.closest('.sheet'),art,zoom,4);
+  const art=stage.closest('.markup-demo');
+  const map=scrollRange(stage.closest('.sheet'),art,zoom);
   const progress=map.distance/map.travel;
   for(const item of tracks){
     const {track}=item;
-    const sticky=slots.get(item.sticky) || item.sticky;
-    const {distance,travel}=scrollRange(track,sticky,zoom,Number(track.dataset.count));
+    const sticky=item.sticky;
+    const {distance,travel}=scrollRange(track,sticky,zoom);
     const position=Math.max(-1,Math.min(2,distance/travel));
     item.next=pacedProgress(track,position,Number(track.dataset.count),now);
   }

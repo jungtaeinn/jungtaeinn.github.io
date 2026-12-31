@@ -21,7 +21,7 @@ export default function GeoTour({ locale, title }: { locale: Locale; title: stri
     page.style.visibility = 'hidden';
     const styles = document.createElement('link');
     styles.rel = 'stylesheet';
-    styles.href = base + '/story.css?v=8';
+    styles.href = base + '/story.css?v=9';
     const resize = () => {
       const scale = Math.min(1, box.clientWidth / 1440);
       if (!scale) return;
@@ -56,8 +56,8 @@ export default function GeoTour({ locale, title }: { locale: Locale; title: stri
 
   return (
     <div ref={host} aria-label={title} role="region"
-      className="relative mx-[calc(50%-min(48vw,720px))] w-[min(96vw,1440px)] overflow-clip rounded-xl bg-white text-black">
-      <a className="block p-5 text-center underline" href={base + '/overview.mp4'}>
+      className="relative mx-[calc(50%-min(48vw,720px))] w-[min(96vw,1440px)] overflow-clip rounded-xl text-black">
+      <a className="block bg-white p-5 text-center underline" href={base + '/overview.mp4'}>
         {locale === 'ko' ? 'Agentic GEO 소개 영상 보기' : 'Watch the Agentic GEO overview'}
       </a>
     </div>
