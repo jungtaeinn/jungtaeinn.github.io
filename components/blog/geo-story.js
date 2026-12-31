@@ -325,7 +325,10 @@ page.querySelector('.film-guide').onclick=()=>{
   const first=page.querySelector('.geo-rail') || page.querySelector('main .sheet');
   first.tabIndex=-1;
   first.focus({preventScroll:true});
-  jump(first);
+  if(cards.length){
+    const {distance}=scrollRange(cards[0].rail,cards[0].panel,scale());
+    window.scrollTo({top:scrollY-distance,behavior:reduce?'instant':'smooth'});
+  }else jump(first);
 };
 page.querySelector('.measure-home').onclick=()=>jump(page);
 // Text and accessibility labels from the English edition of the same ten chapters.
@@ -641,6 +644,12 @@ page.querySelectorAll('.schema-field, .chat-sources, .swot-tabs').forEach(row=>c
 const mobileLayout=matchMedia('(max-width: 700px)');
 const cards = [];
 const restoreCards = [];
+// Hide the previous page number in the margins of the centered card.
+const panelObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    entry.target.toggleAttribute('data-visible',entry.intersectionRatio>=.5);
+  }
+},{threshold:.5,rootMargin:'-68px 0px 0px'});
 const pendingSizes=new Map();
 const sizes=new ResizeObserver(entries=>{
   for(const {target,contentRect} of entries){
@@ -649,10 +658,16 @@ const sizes=new ResizeObserver(entries=>{
   schedule();
 });
 function resetLayout(){
+  panelObserver.disconnect();
   sizes.disconnect();
   pendingSizes.clear();
   for(const restore of restoreCards.splice(0).reverse())restore();
   cards.length=0;
+}
+function sizeSlot(content,height) {
+  const slot=content.parentElement;
+  slot.style.height=height+'px';
+  slot.closest('.geo-rail')?.style.setProperty('--content-height',height+'px');
 }
 function wrapCard(nodes, cover=false) {
   const slot=document.createElement('div');
@@ -677,7 +692,7 @@ function wrapCard(nodes, cover=false) {
     rail.style.setProperty('--stops',count>1?count:0);
     cards.push({rail,panel,track,count});
   }
-  slot.style.height=content.offsetHeight+'px';
+  sizeSlot(content,content.offsetHeight);
   sizes.observe(content);
   restoreCards.push(()=>outer.replaceWith(...nodes));
 }
@@ -706,6 +721,7 @@ function arrange(){
     number.setAttribute('aria-hidden','true');
     number.textContent=String(index+1).padStart(2,'0')+' / '+cards.length;
     panel.append(number);
+    panelObserver.observe(panel);
   });
 }
 mobileLayout.addEventListener('change',()=>{arrange();schedule()},{signal});
@@ -870,25 +886,46 @@ arrange();
 function swipeTargets() {
   const zoom=scale();
   const y=window.scrollY;
-  const stops=[];
-  for(const {rail,panel,track,count} of cards){
+  const viewport=window.visualViewport?.height || innerHeight;
+  const center=(68+viewport)/2;
+  let visible, best=Infinity;
+  const ranges=cards.map(({rail,panel,track,count},i)=>{
     const {distance,travel}=scrollRange(rail,panel,zoom);
+    const rect=panel.getBoundingClientRect();
+    // A touch near the bottom may start on the next rail, or outside the
+    // presentation. Always follow the panel occupying the reading area.
+    const gap=Math.max(rect.top-center,center-rect.bottom,0);
+    if(gap<best){best=gap;visible=i;}
     const start=y-distance;
-    for(let index=0;index<count;index++){
-      const offset=count===1?0:(index+0.5)*travel/count;
-      stops.push({y:start+offset,track,index});
+    const at=index=>({y:start+(count>1?(index+.5)*travel/count:0),track,index});
+    return {at,rect,count,track,start,travel};
+  });
+  if(!ranges.length)return {};
+  const {at,rect,count,track,start,travel}=ranges[visible];
+  const first=at(0),last=at(count-1);
+  if(!visible && y<first.y-12)return {down:first};
+  if(visible===ranges.length-1 && y>last.y+12)return {up:last};
+
+  // Use the frame the reader actually sees, even when the preceding
+  // animation or Safari toolbar resize has left scrollY between stops.
+  const current=count===1?0:track.dataset.count?Number(track.dataset.step):lastMap;
+  const before=ranges[visible-1], after=ranges[visible+1];
+  let up=current>0?at(current-1):before?.at(before.count-1);
+  let down=current<count-1?at(current+1):after?.at(0);
+
+  // Taller panels must finish passing through the viewport before exit.
+  const overflow=rect.height+68-viewport;
+  if(overflow>2){
+    const end=start+(count>1?travel:0)+overflow;
+    const stride=Math.max(1,viewport-96);
+    if(current===count-1 && y<end-2){
+      down={y:Math.min(end,y+stride),track,index:current};
+    }
+    if(current===0 && y>first.y+2){
+      up={y:Math.max(first.y,y-stride),track,index:0};
     }
   }
-  // A partial drag or browser restoration can leave us between stops.
-  // Always advance relative to the nearest settled card.
-  let nearest=0;
-  for(let i=1;i<stops.length;i++){
-    if(Math.abs(stops[i].y-y)<Math.abs(stops[nearest].y-y))nearest=i;
-  }
-  if(!stops.length)return {};
-  if(y<stops[0].y-12)return {down:stops[0]};
-  if(y>stops.at(-1).y+12)return {up:stops.at(-1)};
-  return {up:stops[nearest-1],down:stops[nearest+1]};
+  return {up,down};
 }
 let swipe, motionFrame = 0;
 function stopMotion() {
@@ -911,7 +948,7 @@ function followSwipe(time) {
     // A chapter change travels a whole viewport. Ease into that longer move
     // rather than applying the short in-card response to hundreds of pixels.
     const {from,start}=swipe.landing;
-    const t=Math.min(1, Math.max(0,(time-start)/380));
+    const t=Math.min(1, Math.max(0,(time-start)/460));
     swipe.position = from + (swipe.goal-from)*t*t*(3-2*t);
   } else {
     const ease = 1 - Math.exp(-dt / (swipe.released ? 58 : 32));
@@ -940,21 +977,35 @@ function prepareFrame({track,index}) {
     if (item.slide === index && !item.active && (innerWidth <= 430 || !item.large)) loadImage(item.img);
   }
 }
-page.addEventListener('touchstart', event => {
+window.addEventListener('touchstart', event => {
   cancelSwipe();
   if (!mobileLayout.matches || event.touches.length !== 1 ||
-      window.visualViewport?.scale > 1 || event.target.closest('dialog,video,input,textarea')) return;
+      window.visualViewport?.scale > 1 || !page.isConnected) return;
+  const source=event.composedPath()[0];
+  if(source.closest?.('dialog,video,input,textarea,select,[contenteditable]'))return;
+  const bounds=page.getBoundingClientRect();
+  const center=(68+(window.visualViewport?.height || innerHeight))/2;
+  if(!page.contains(source) && (center<bounds.top || center>bounds.bottom ||
+      source.closest?.('header,nav,footer,form,[role="dialog"]')))return;
   const {clientX:x,clientY:y} = event.touches[0];
-  swipe = {x,y,start:scrollY,position:scrollY,...swipeTargets()};
-}, {passive:true,signal});
-page.addEventListener('touchmove', event => {
+  if(y<68 || !bounds.width)return;
+  const targets=swipeTargets();
+  if(!targets.down && !targets.up)return;
+  swipe = {x,y,start:scrollY,position:scrollY,...targets};
+}, {capture:true,passive:true,signal});
+window.addEventListener('touchmove', event => {
   if (!swipe || swipe.released) return;
   if (!event.cancelable || event.touches.length !== 1) return cancelSwipe();
   const point = event.touches[0];
   const dy = swipe.y - point.clientY;
   if (!swipe.direction) {
+    const dx=Math.abs(point.clientX-swipe.x);
+    if(Math.max(dx,Math.abs(dy))<5){
+      if(swipe.up && swipe.down)event.preventDefault();
+      return;
+    }
     const target = dy > 0 ? swipe.down : swipe.up;
-    if (target === undefined || Math.abs(point.clientX - swipe.x) >= Math.abs(dy)) return cancelSwipe();
+    if (!target || dx > Math.abs(dy)*1.3) return cancelSwipe();
     swipe.direction = Math.sign(dy);
     swipe.target = target.y;
     pacing.clear();
@@ -968,8 +1019,8 @@ page.addEventListener('touchmove', event => {
   const span = swipe.target - swipe.start;
   const fraction = 1 - Math.exp(-drag / Math.max(60, Math.abs(span)));
   moveTo(swipe.start + span * fraction);
-}, {passive:false,signal});
-page.addEventListener('touchend', () => {
+}, {capture:true,passive:false,signal});
+window.addEventListener('touchend', () => {
   if (!swipe?.direction) return cancelSwipe();
   const goal = swipe.commit ? swipe.target : swipe.start;
   if (reduce) {
@@ -981,8 +1032,8 @@ page.addEventListener('touchend', () => {
     swipe.landing={from:swipe.position,start:performance.now()};
   }
   moveTo(goal);
-}, {passive:true,signal});
-page.addEventListener('touchcancel',cancelSwipe,{passive:true,signal});
+}, {capture:true,passive:true,signal});
+window.addEventListener('touchcancel',cancelSwipe,{capture:true,passive:true,signal});
 window.addEventListener('pagehide',cancelSwipe,{signal});
 mobileLayout.addEventListener('change',cancelSwipe,{signal});
 cleanup.push(cancelSwipe);
@@ -990,7 +1041,7 @@ function update(){
   if(signal.aborted)return;
   // Apply measurements outside the observer callback to avoid resize loops.
   for(const [content,height] of pendingSizes){
-    if(content.isConnected)content.parentElement.style.height=height+'px';
+    if(content.isConnected)sizeSlot(content,height);
   }
   pendingSizes.clear();
   // During route transitions Next may hide the article before unmount.

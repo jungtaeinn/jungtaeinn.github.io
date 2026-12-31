@@ -5138,33 +5138,32 @@ header{height:var(--view);gap:0;padding:0;--copy:clamp(278px,34vh,446px);--hint:
 .geo-entry dialog {zoom:calc(1 / var(--scale));overscroll-behavior:contain}
 @media (max-width: 700px) {
   .geo-entry {-webkit-text-size-adjust:none;text-size-adjust:none}
-  .geo-entry {background:hsl(var(--background))}
-  .geo-entry .manual main {display:block;padding:0}
-  .geo-entry .geo-cover {background:white;border-radius:44px;margin-bottom:56px}
-  .geo-panel .geo-slot::before {
-    content:"";position:absolute;inset:-112px -24px;
-    background:white;border-radius:44px;box-shadow:0 0 0 2px hsl(var(--border));
-  }
+  /* Use one uninterrupted canvas across the mobile tour in both themes. */
+  :host {width:100vw !important;margin-inline:calc(50% - 50vw) !important}
+  .geo-entry .manual main {display:block;padding:14svh 0}
+  .geo-entry .geo-cover {margin-bottom:calc(14svh / var(--scale))}
+  .geo-panel:not([data-visible]) .geo-index {opacity:0}
   .geo-index {
-    position:absolute;bottom:6%;display:flex;align-items:center;gap:12px;
+    position:absolute;bottom:9%;display:flex;align-items:center;gap:12px;
     zoom:calc(1 / var(--scale));font:500 12px/1.5 GuideInter,sans-serif;
-    letter-spacing:.08em;color:hsl(var(--muted-foreground));
+    letter-spacing:.08em;color:#65656d;transition:opacity .18s;
   }
   .geo-index::before,.geo-index::after {
-    content:"";width:26px;height:1px;background:hsl(var(--border));
+    content:"";width:26px;height:1px;background:#d8dae0;
   }
   .geo-entry .manual .sheet[data-scene="markup"] {height:auto;margin:0}
   .geo-entry .tour-track {height:var(--device-height)}
   .geo-entry .geo-rail {
-    --card-height:calc((100svh - 68px) / var(--scale));
+    --screen:calc((100svh - 68px) / var(--scale));
+    --card-height:max(calc(var(--screen) * .74),calc(var(--content-height) + 420px));
     /* Keep the sticky panel within the rail content box. */
     display:flow-root;
   }
   .geo-entry .geo-rail::after {content:"";display:block;height:calc(var(--stops) * 350px)}
   .geo-entry .geo-panel {
-    position:sticky;top:calc(68px / var(--scale));
+    position:sticky;top:calc(68px / var(--scale) + max(0px,(var(--screen) - var(--card-height)) / 2));
     min-height:var(--card-height);
-    display:grid;place-items:center;padding-block:230px;
+    display:grid;place-items:center;padding-block:110px 310px;
   }
   .geo-entry .manual :is(.tour-device,.sheet .story-copy,.story-interlude) {animation:none}
 }

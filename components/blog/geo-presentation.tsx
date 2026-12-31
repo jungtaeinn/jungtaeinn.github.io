@@ -21,7 +21,7 @@ export default function GeoTour({ locale, title }: { locale: Locale; title: stri
     page.style.visibility = 'hidden';
     const styles = document.createElement('link');
     styles.rel = 'stylesheet';
-    styles.href = base + '/story.css?v=9';
+    styles.href = base + '/story.css?v=10';
     const resize = () => {
       const scale = Math.min(1, box.clientWidth / 1440);
       if (!scale) return;
