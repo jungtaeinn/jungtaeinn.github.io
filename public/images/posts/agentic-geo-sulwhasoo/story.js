@@ -127,7 +127,8 @@ function updateTour(track, progress) {
     }
     track.dataset.direction = current > step ? 'back' : 'forward';
     track.dataset.step = String(step);
-    imagesDirty=true;
+    const group=sceneImages.get(track.querySelector('.tour-glass'));
+    if(group)refreshImages(group);
     for (const button of track.querySelectorAll('button[data-frame]')) {
         button.setAttribute('aria-pressed', String(Number(button.dataset.frame) === (track.dataset.tour === 'flow' ? step % 3 : step)));
     }
@@ -466,10 +467,14 @@ document.body.append(viewer);
 magnify.onclick=()=>{
   viewer.children[1]?.remove();
   const expanded=stage.dataset.profile==='true'?resume.cloneNode(true):detailShot.cloneNode();
-  if(expanded.tagName==='IMG')expanded.loading='eager';
+  loadExpanded(expanded);
   viewer.append(expanded);
   viewer.showModal();
 };
+function loadExpanded(root){
+  const images=root.matches('img')?[root]:root.querySelectorAll('img[data-src]');
+  for(const img of images)if(img.dataset.src)img.src=img.dataset.src;
+}
 viewer.onclose=()=>viewer.children[1]?.remove();
 viewer.onclick=e=>{if(e.target===viewer||e.target===viewer.firstChild)viewer.close()};
 
@@ -579,35 +584,43 @@ chapterDots.setAttribute('aria-hidden','true');
 chapterDots.replaceChildren(...cards.map(()=>document.createElement('b')));
 const articles=cards.map(card=>({card,art:card.querySelector('.story-art')}));
 const tracks=Array.from(document.querySelectorAll('.tour-track'),track=>({track,sticky:track.firstElementChild}));
-// Preserve intrinsic dimensions without keeping distant raster images attached.
-const sceneImages=cards.map(card=>Array.from(card.querySelectorAll('img[data-src]'),img=>{
+// One chapter may contain several independent, viewport-high tablet tours.
+// Keep the original intrinsic size but detach offscreen pixels immediately.
+const sceneImages=new Map();
+function refreshImages(group){
+  const step=Number(group.track?.dataset.step||0);
+  for(const {img,blank,slide,large} of group.items){
+    // A single full-size capture can decode to 24 MiB. Prefetch only smaller slides.
+    const wanted=group.near && Math.abs(slide-step)<=(large?0:1);
+    const next=wanted?img.dataset.src:blank;
+    if(img.getAttribute('src')!==next)img.src=next;
+  }
+}
+const imageObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+    const group=sceneImages.get(entry.target);
+    group.near=entry.isIntersecting;
+    refreshImages(group);
+  }
+},{root:document,rootMargin:'400px 0px'});
+for(const img of document.querySelectorAll('article img[data-src]')){
   const [width,height]=img.dataset.size.split(' ');
   const blank='data:image/svg+xml,'+encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'"/>');
+  const frame=img.closest('.tour-frame');
+  const track=frame?.closest('.tour-track');
+  const slide=track?Array.from(track.querySelectorAll('.tour-frame')).indexOf(frame):0;
+  // Native lazy loading can defer the replacement itself, retaining the old bitmap.
+  img.loading='eager';
   img.decoding='async';
-  const slide=img.closest('.tour-frame');
-  const track=slide?.closest('.tour-track');
-  const index=track?Array.from(track.querySelectorAll('.tour-frame')).indexOf(slide):-1;
-  return {img,blank,track,index};
-}));
-let activeScene=-1,imagesDirty=true;
-function loadScenes(current){
-  if(current===activeScene && !imagesDirty)return;
-  imagesDirty=false;
-  activeScene=current;
-  sceneImages.forEach((images,index)=>{
-    const nearby=Math.abs(index+1-current)<=1;
-    for(const {img,blank,track,index:slide} of images){
-      // Long tablet tours have multiple full-resolution screenshots per scene.
-      const distance=track?Math.abs(slide-Number(track.dataset.step||0)):0;
-      const active=index+1===current;
-      const wanted=nearby && distance<=(active?1:0);
-      const src=wanted?img.dataset.src:blank;
-      const loading=wanted && active && !img.hidden?'eager':'lazy';
-      if(img.loading!==loading)img.loading=loading;
-      if(img.getAttribute('src')!==src)img.src=src;
-    }
-  });
+  img.src=blank;
+  // Hidden slides have no layout box. Observe their shared tablet instead.
+  const target=frame?.parentElement||img.closest('.search-demo')||img;
+  if(!sceneImages.has(target)){
+    sceneImages.set(target,{track,items:[],near:false});
+    imageObserver.observe(target);
+  }
+  sceneImages.get(target).items.push({img,blank,slide,large:width*height>3000000});
 }
 
 // A throttled animation frame in Safari must not keep the cover film playing.
@@ -682,7 +695,6 @@ function update(){
     updateTour(item.track,item.next);
     item.last=item.next;
   }
-  loadScenes(current);
   if(current!==chapter){
     chapter=current;
     dock.classList.toggle('visible',chapter>0);
@@ -707,7 +719,7 @@ document.addEventListener('visibilitychange',schedule);
 update();
 document.querySelectorAll('.tour-track').forEach(track=>{
 const modal=track.querySelector('dialog');if(!modal)return;
-track.querySelector('.tour-open').onclick=()=>{const current=track.querySelector('.tour-frame[aria-hidden=false]');modal.querySelector('.tour-expanded').replaceChildren(current.firstElementChild.cloneNode(true));modal.querySelector('.tour-modal-bar span').textContent=track.querySelector(current.querySelector('.production-guide')?'.guide-sample':current.querySelector('.channel-stage')?'.channel-sample':current.dataset.shot==='compare'?'.compare-sample':current.dataset.shot==='compose'?'.creation-sample':'.tour-sample').textContent;modal.showModal()};
+track.querySelector('.tour-open').onclick=()=>{const current=track.querySelector('.tour-frame[aria-hidden=false]');const expanded=current.firstElementChild.cloneNode(true);loadExpanded(expanded);modal.querySelector('.tour-expanded').replaceChildren(expanded);modal.querySelector('.tour-modal-bar span').textContent=track.querySelector(current.querySelector('.production-guide')?'.guide-sample':current.querySelector('.channel-stage')?'.channel-sample':current.dataset.shot==='compare'?'.compare-sample':current.dataset.shot==='compose'?'.creation-sample':'.tour-sample').textContent;modal.showModal()};
 modal.onclose=()=>modal.querySelector('.tour-expanded').replaceChildren();
 modal.querySelector('button').onclick=()=>modal.close()})
 document.querySelectorAll('.story-example,.remeasure').forEach(root=>startCycle(root,i=>{

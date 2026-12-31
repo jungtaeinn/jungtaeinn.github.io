@@ -37,7 +37,7 @@ export default function GeoTour({ locale, title }: { locale: Locale; title: stri
         <title>설화수의 AI 검색 최적화 · Agentic GEO</title>
         <link rel="stylesheet" href="${base}/story.css">
         <link rel="stylesheet" href="${base}/portrait.css">
-        <body class="geo-entry">${body}<script src="${base}/story.js?v=2"></script></body></html>`))
+        <body class="geo-entry">${body}<script src="${base}/story.js?v=3"></script></body></html>`))
       .catch(() => { if (!controller.signal.aborted) setFailed(true); });
 
     return () => {
