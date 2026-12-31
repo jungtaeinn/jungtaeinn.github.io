@@ -1,5 +1,5 @@
 ---
-title: "Agentic GEO — 고객의 질문에서 AI의 인용까지"
+title: "🚀 Agentic GEO — 고객의 질문에서 AI의 인용까지"
 date: "2026-12-31"
 excerpt: "설화수와 함께 만든 Agentic GEO를 소개합니다. 고객의 목소리에서 콘텐츠 주제를 찾고, 상품 정보를 구조화해 AI 답변의 출처를 확인하는 과정을 담았습니다."
 tags: ["Agentic GEO", "GEO", "SEO", "AI Agent", "Sulwhasoo", "Schema.org", "ChatGPT", "Gemini", "Google AI", "Marketing"]

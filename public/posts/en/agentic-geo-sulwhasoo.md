@@ -1,5 +1,5 @@
 ---
-title: "Agentic GEO — From Customer Questions to AI Citations"
+title: "🚀 Agentic GEO — From Customer Questions to AI Citations"
 date: "2026-12-31"
 excerpt: "Explore how Sulwhasoo uses customer insights to create content, structure product information and track citations in AI answers."
 tags: ["Agentic GEO", "GEO", "SEO", "AI Agent", "Sulwhasoo", "Schema.org", "ChatGPT", "Gemini", "Google AI", "Marketing"]
