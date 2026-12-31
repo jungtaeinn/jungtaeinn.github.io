@@ -8,7 +8,7 @@ featured: true
 coverImage: "/images/posts/agentic-geo-sulwhasoo/cover.jpg"
 ---
 
-We teamed up with Sulwhasoo to build **Agentic GEO**, a platform that helps AI search engines find and cite content from brands across Amorepacific.
+We first developed **Agentic GEO**, our AI search optimization platform, for Sulwhasoo, one of Amorepacific’s flagship brands. Building on those results, we expanded the platform across Amorepacific’s brand portfolio.
 
 As lead project manager, I took the platform from initial planning and design to a working product. I also designed and built the AI agents at its core.
 
