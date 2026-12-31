@@ -154,7 +154,7 @@ function updateTour(track, progress) {
 function scrollRange(track, sticky, zoom, count) {
     const rect = track.getBoundingClientRect();
     const top = parseFloat(getComputedStyle(sticky).top) * zoom;
-    const room = mobileLayout.matches ? Math.min(count * 136 * zoom, Math.max(0, top - 76)) : 0;
+    const room = mobileLayout.matches ? Math.min(count * 224 * zoom, Math.max(0, top - 76)) : 0;
     return {
         distance: top + room - rect.top,
         travel: Math.max(1, rect.height - sticky.getBoundingClientRect().height + 2 * room)
@@ -168,6 +168,8 @@ function selectChannel(button) {
         return;
     const progress = (Number(button.dataset.frame) + 0.5) / Number(track.dataset.count);
     const {distance, travel} = scrollRange(track, sticky, scale(), Number(track.dataset.count));
+    // Explicit channel selections should not wait for a scroll transition.
+    pacing.delete(track);
     window.scrollTo({top:scrollY - distance + travel*progress, behavior:'instant'});
 }
 /** Play the visible example until the viewer chooses a frame. */
@@ -778,6 +780,42 @@ window.addEventListener('pagehide',()=>{
 },{signal});
 window.addEventListener('pageshow',syncFilm,{signal});
 
+// Keep the page moving natively. A fast flick can cross several thresholds
+// during one entrance animation, so render only its latest pending position.
+const pacing = new Map();
+const minStepMs = 380;
+let retryTimer;
+function pacedProgress(key, progress, count, now) {
+  // Keep pacing just past either edge, but reset after a full section jump.
+  if (!mobileLayout.matches || document.hidden || !Number.isFinite(progress) ||
+      progress < -0.25 || progress > 1.25) {
+    pacing.delete(key);
+    return progress;
+  }
+  const step = Math.max(0, Math.min(count - 1, Math.floor(progress * count)));
+  const previous = pacing.get(key);
+  if (!previous) {
+    pacing.set(key, {step, progress, changed: -Infinity});
+    return progress;
+  }
+  if (step !== previous.step) {
+    // A small dead band prevents back-and-forth changes at a boundary.
+    if (Math.abs(step - previous.step) === 1 &&
+        Math.abs(progress * count - Math.max(step, previous.step)) < 0.08) {
+      return previous.progress;
+    }
+    const wait = previous.changed + minStepMs - now;
+    if (wait > 0) {
+      retryIn = Math.min(retryIn, wait);
+      return previous.progress;
+    }
+    previous.changed = now;
+    previous.step = step;
+  }
+  previous.progress = progress;
+  return progress;
+}
+let retryIn;
 let frame=0;
 arrange();
 function update(){
@@ -791,6 +829,9 @@ function update(){
   // A hidden sticky element has no usable offset for slide selection.
   const zoom=scale();
   if(!zoom || !page.isConnected)return;
+  clearTimeout(retryTimer);
+  retryIn = Infinity;
+  const now = performance.now();
   const art=stage.closest('.geo-pin') || stage.closest('.markup-demo');
   const map=scrollRange(stage.closest('.sheet'),art,zoom,4);
   const progress=map.distance/map.travel;
@@ -798,9 +839,14 @@ function update(){
     const {track}=item;
     const sticky=slots.get(item.sticky) || item.sticky;
     const {distance,travel}=scrollRange(track,sticky,zoom,Number(track.dataset.count));
-    item.next=Math.max(-1,Math.min(2,distance/travel));
+    const position=Math.max(-1,Math.min(2,distance/travel));
+    item.next=pacedProgress(track,position,Number(track.dataset.count),now);
   }
-  if(Number.isFinite(progress))alignSchema(Math.max(0,Math.min(1,progress)));
+  if(Number.isFinite(progress)){
+    const position=pacedProgress(stage,progress,4,now);
+    alignSchema(Math.max(0,Math.min(1,position)));
+  }
+  if(Number.isFinite(retryIn))retryTimer=setTimeout(schedule,Math.ceil(retryIn));
   for(const item of tracks){
     if(!Number.isFinite(item.next) || item.next===item.last)continue;
     updateTour(item.track,item.next);
@@ -838,6 +884,7 @@ const layout=new ResizeObserver(schedule);
 layout.observe(page);
 return ()=>{
   controller.abort();
+  clearTimeout(retryTimer);
   layout.disconnect();
   cancelAnimationFrame(frame);
   stopSearch();
