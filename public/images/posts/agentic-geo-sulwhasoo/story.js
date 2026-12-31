@@ -290,7 +290,7 @@ document.querySelector('.film-guide').onclick=()=>{
   first.focus({preventScroll:true});
   navigateTour(scrollY+first.getBoundingClientRect().top-parseFloat(getComputedStyle(first).scrollMarginTop),reduce?'instant':'smooth');
 };
-document.querySelector('.measure-home').onclick=()=>{
+document.querySelector('.manual nav').onclick=document.querySelector('.measure-home').onclick=()=>{
   const title=document.querySelector('header h1');
   title.tabIndex=-1;
   title.focus({preventScroll:true});

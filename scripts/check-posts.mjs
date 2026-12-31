@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { isDeepStrictEqual as equal } from 'node:util';
-import matter from 'gray-matter';
+import parsePost from '../lib/frontmatter.mjs';
 import { remark } from 'remark';
 import gfm from 'remark-gfm';
 
@@ -18,7 +18,7 @@ const files = new Set(Object.values(languages).flatMap(dir =>
 
 function inspect(file, lang) {
   const raw = readFileSync(languages[lang] + file, 'utf8').replace(/\r\n/g, '\n');
-  const { data, content } = matter(raw);
+  const { data, content } = parsePost(raw);
   const { title, excerpt, ...shared } = data;
   if (!title?.trim() || !excerpt?.trim() || !content.trim()) errors.push(file + ': empty ' + lang + ' title, excerpt or body');
   const structure = [], links = [], code = [];

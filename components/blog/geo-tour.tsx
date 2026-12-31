@@ -29,7 +29,7 @@ export default function GeoTour({ locale, title }: { locale: Locale; title: stri
     });
     resize.observe(box);
 
-    fetch(base + '/story.json?v=2', { signal: controller.signal })
+    fetch(base + '/story.json?v=3', { signal: controller.signal })
       .then(response => {
         if (!response.ok) throw new Error('Unable to load the presentation');
         return response.json();
@@ -38,7 +38,7 @@ export default function GeoTour({ locale, title }: { locale: Locale; title: stri
         <title>설화수의 AI 검색 최적화 · Agentic GEO</title>
         <link rel="stylesheet" href="${base}/story.css">
         <link rel="stylesheet" href="${base}/portrait.css">
-        <body class="geo-entry">${body}<script src="${base}/story.js?v=4"></script></body></html>`))
+        <body class="geo-entry">${body}<script src="${base}/story.js?v=5"></script></body></html>`))
       .catch(() => { if (!controller.signal.aborted) setFailed(true); });
 
     return () => {

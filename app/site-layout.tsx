@@ -20,6 +20,7 @@ const inter = Inter({
 export function siteMetadata(locale: Locale): Metadata {
   return {
     metadataBase: new URL('https://jungtaeinn.github.io'),
+    referrer: 'strict-origin-when-cross-origin',
     title: {
       default: 'jungtaeinn.github.io',
       template: '%s | jungtaeinn.github.io',

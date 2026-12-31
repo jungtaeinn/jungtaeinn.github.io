@@ -20,14 +20,17 @@ async function fetchCount(endpoint: 'get' | 'hit', key: string): Promise<number 
     const res = await fetch(`${COUNTAPI_BASE}/${endpoint}/${key}`, {
       signal: AbortSignal.timeout(5000),
       cache: 'no-store',
+      credentials: 'omit',
+      redirect: 'error',
       referrerPolicy: 'no-referrer',
     });
     // CountAPI creates a counter on its first hit.
     if (endpoint === 'get' && res.status === 404 && (await res.json()).error === 'Key not found') return 0;
     if (!res.ok) return null;
     const data = await res.json();
-    const value = parseInt(data.value, 10);
-    return isNaN(value) ? null : value;
+    const value = typeof data?.value === 'string' && /^\d+$/.test(data.value)
+      ? Number(data.value) : data?.value;
+    return Number.isSafeInteger(value) && value >= 0 ? value : null;
   } catch {
     return null;
   }

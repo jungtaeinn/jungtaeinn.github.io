@@ -1,7 +1,7 @@
 import type { Locale } from './i18n';
 import fs from 'fs';
 import path from 'path';
-import matter from 'gray-matter';
+import parsePost from './frontmatter.mjs';
 
 const postsDirectory = (locale: Locale) => path.join(process.cwd(), 'public/posts', locale === 'en' ? 'en' : '');
 
@@ -77,18 +77,10 @@ export function getAllPostSlugs(locale: Locale = 'ko'): string[] {
  * ```
  */
 export function getPostData(slug: string, locale: Locale = 'ko'): PostData {
-  const fullPath = path.join(postsDirectory(locale), `${slug}.md`);
-  const fileContents = fs.readFileSync(fullPath, 'utf8');
-
-  // Use gray-matter to parse the post metadata section
-  const matterResult = matter(fileContents);
-
-  // Combine the data with the slug
-  return {
-    slug,
-    content: matterResult.content,
-    ...matterResult.data,
-  } as PostData;
+  if (!/^[a-z0-9-]+$/.test(slug)) throw new Error('Invalid post slug');
+  const fullPath = path.join(postsDirectory(locale), slug + '.md');
+  const { data, content } = parsePost(fs.readFileSync(fullPath, 'utf8'));
+  return { ...data, slug, content } as PostData;
 }
 
 /**
