@@ -1,5 +1,16 @@
 
-"use strict";
+// The original presentation runs inside a scoped subtree on the blog page.
+export function mountStory(page) {
+const cleanup = [];
+const controller = new AbortController();
+const { signal } = controller;
+const phone = matchMedia('(max-width: 640px), (pointer: coarse)');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const scale = () => page.getBoundingClientRect().width / 1440;
+const jump = el => window.scrollTo({
+  top: scrollY + el.getBoundingClientRect().top - 76,
+  behavior: reduce ? 'instant' : 'smooth'
+});
 /** Keep the example readable as a static result when motion is disabled or the tour is offscreen. */
 function startSearchDemo(root) {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
@@ -139,18 +150,15 @@ function updateTour(track, progress) {
     }
 }
 /** Move to the selected result on the same scroll track as the tablet and notes. */
-function navigateTour(top,behavior='instant'){
-  window.frameElement.dispatchEvent(new CustomEvent('tour-navigate',{detail:{top,behavior}}));
-}
 function selectChannel(button) {
     const track = button.closest('.tour-track');
     const sticky = button.closest('.tour-sticky');
     if (!track || !sticky)
         return;
     const progress = (Number(button.dataset.frame) + 0.5) / Number(track.dataset.count);
-    navigateTour(window.scrollY + track.getBoundingClientRect().top -
-            parseFloat(getComputedStyle(sticky).top) +
-            (track.offsetHeight - sticky.offsetHeight) * progress);
+    const travel = track.getBoundingClientRect().height - sticky.getBoundingClientRect().height;
+    window.scrollTo({top:scrollY + track.getBoundingClientRect().top -
+      parseFloat(getComputedStyle(sticky).top)*scale() + travel*progress, behavior:'instant'});
 }
 /** Play the visible example until the viewer chooses a frame. */
 function startCycle(root, select) {
@@ -284,20 +292,15 @@ function observeReveal(row) {
     };
 }
 
-document.querySelector('.film-guide').onclick=()=>{
-  const first=document.querySelector('main .sheet');
+page.querySelector('.film-guide').onclick=()=>{
+  const first=page.querySelector('main .sheet');
   first.tabIndex=-1;
   first.focus({preventScroll:true});
-  navigateTour(scrollY+first.getBoundingClientRect().top-parseFloat(getComputedStyle(first).scrollMarginTop),reduce?'instant':'smooth');
+  jump(first);
 };
-document.querySelector('.manual nav').onclick=document.querySelector('.measure-home').onclick=()=>{
-  const title=document.querySelector('header h1');
-  title.tabIndex=-1;
-  title.focus({preventScroll:true});
-  navigateTour(0,reduce?'instant':'smooth');
-};
+page.querySelector('.measure-home').onclick=()=>jump(page);
 // Text and accessibility labels from the English edition of the same ten chapters.
-const elements = document.querySelectorAll('main *');
+const elements = page.querySelectorAll('main *');
 const translations = [[0,"aria-label","Screen 1"],[2,0,"Is our brand in the answer?"],[3,0,"When customers ask for advice, compare "],[3,1," in these illustrative searches."],[4,0,"which brands appear"],[7,"aria-label","Illustrative AI searches"],[13,0,"When should I use a cream after cleansing?"],[16,1," Concentrated Ginseng Cream"],[17,0,"Sulwhasoo"],[29,0,"When should I use a cream after cleansing?"],[31,0,"How can I help?"],[38,1,"Searching"],[45,0,"Use cream after your serum. For tightness after washing, consider this option."],[48,1," Concentrated Ginseng Cream"],[49,0,"Sulwhasoo"],[64,0,"＋ Ask anything"],[76,0,"Suggest an overnight hydration mask."],[79,1," Water Sleeping Mask"],[80,0,"LANEIGE"],[89,0,"Suggest an overnight hydration mask."],[91,1,"What can I help with?"],[99,1,"Searching"],[109,1," Water Sleeping Mask"],[110,0,"LANEIGE"],[111,0,"Use this mask last at night and rinse it off in the morning."],[126,2,"Tools"],[127,0,"Ask anything"],[140,0,"Lightweight cushion foundation"],[143,1," Black Cushion Foundation"],[144,0,"HERA"],[149,0,"Lightweight cushion foundation"],[156,0,"AI Mode"],[157,0,"All"],[158,0,"Images"],[159,0,"Shopping"],[160,0,"Videos"],[161,0,"News"],[162,1,"Searching"],[169,1,"AI Mode"],[173,1," Black Cushion Foundation"],[174,0,"HERA"],[175,0,"Pat on a thin layer with a puff. Add coverage only where needed."],[178,1,"HERA Official site · hera.com ↗"],[180,0,"Ask a follow-up"],[189,0,"Find a hydrating serum in the reviews."],[192,1," Green Tea Seed Hyaluronic Serum"],[193,0,"innisfree"],[205,0,"Find a hydrating serum in the reviews."],[207,1,"Review analysis"],[214,0,"● Review analysis "],[218,1," Green Tea Seed Hyaluronic Serum"],[219,0,"innisfree"],[220,0,"Reviewers mention hydration and a lightweight texture together."],[232,0,"Moisturizer for dry skin"],[235,1," ATOBARRIER365 Cream"],[236,0,"AESTURA"],[241,0,"Moisturizer for dry skin"],[246,0,"All"],[247,0,"Shopping"],[248,0,"Images"],[249,0,"Blogs"],[250,0,"News"],[251,1,"Searching"],[258,1,"AI Briefing"],[262,1," ATOBARRIER365 Cream"],[263,0,"AESTURA"],[264,0,"This moisturizer for dry skin goes on last in your routine."],[267,1,"AESTURA Official site · aestura.com ↗"],[269,0,"Show more ﹀"],[275,0,"Which matte tint should I pack?"],[278,1," Fixing Tint"],[279,0,"ETUDE"],[291,0,"Which matte tint should I pack?"],[293,0,"Ask anything"],[300,1,"Searching"],[309,1," Fixing Tint"],[310,0,"ETUDE"],[311,0,"Tap onto the center of your lips for a soft matte finish."],[326,0,"＋ Ask anything"],[333,0,"How can our brand become "],[334,0,"part of that answer?"],[338,"aria-label","Screen 2"],[340,0,"It starts with\n"],[340,1,"."],[341,0,"the customer’s voice"],[364,0,"Social posts, comments and purchase reviews reveal "],[364,1,"."],[365,0,"when customers look for a product and what they need"],[369,2," my cheeks feel tight.”"],[370,0,"Sample social post"],[371,0,"After cleansing,"],[372,1,"“I bought the cream. "],[373,0,"Sample product review"],[374,0,"Before or after serum?"],[375,"aria-label","Screen 3"],[379,0,"Three services. One GEO cycle."],[381,0,"Customer questions and draft content guide the product information on the official site."],[382,0,"Connect product information and evidence in the page markup, then check what AI cites."],[383,0,"AI engines may recommend the same cream but cite different sources for directions."],[384,0,"Return to customer reviews with the citation results. What about applying cream before makeup?"],[406,0,"Discover what customers ask."],[407,0,"Find questions in social posts and reviews, like when to apply cream, and create content AI can cite."],[413,0,"Structure product data."],[414,0,"Extract product names, ingredients, benefits and directions from text and images. Link each claim to its evidence."],[420,0,"Check what AI cites."],[421,0,"Compare brand mentions and sources across AI answers. Use the differences to plan the next piece of content."],[427,"aria-label","Screen 4"],[432,0,"Customer intent analysis"],[433,0,"When does dry skin\nbecome a concern?"],[434,0,"We group similar experiences to find "],[434,1,". We call this a category entry point (CEP). Trends show how often it comes up."],[435,0,"the moment someone needs a cream after cleansing"],[444,"alt","Daily briefing"],[446,"alt","Customer needs"],[452,0,"Customer needs"],[454,1,"Customer situation"],[456,0,"Mentions ↓"],[473,"alt","Trend details"],[479,0,"Trend details"],[483,0,"Weekly mentions"],[484,0,"Selected period　"],[511,0,"Mentions by channel"],[533,0,"What stands out today?"],[535,0,"Daily briefing"],[536,0,"Social posts and reviews reveal a common need. People want to wash their face without leaving it dry or tight."],[537,0,"See how similar experiences are grouped."],[539,0,"When do customers look for our products?"],[541,0,"Customer needs"],[542,0,"“My cheeks feel tight after washing.” Similar reviews point to one moment — tightness after cleansing."],[543,0,"Open this need to see how often it comes up."],[545,0,"Is this a recurring need?"],[547,0,"Trend details"],[548,0,"Weekly trends and channel counts show when and where the concern came up."],[549,0,"That suggests a topic. When should I apply cream after washing?"],[550,0,"Service screenshot"],[552,0,"View full screen"],[557,"aria-label","View full screen"],[559,0,"Service screenshot"],[560,0,"Close ×"],[562,"alt","Daily briefing"],[563,"aria-label","Screen 5"],[570,1,""],[571,1,"Customer questions"],[574,0,"become brand stories."],[575,0,"Connect that need to Sulwhasoo Concentrated Ginseng Cream. Content Studio creates "],[575,1," for the team to review."],[576,0,"drafts and images for each channel"],[584,"alt","Content Studio"],[589,0,"Create an editorial"],[590,0,"Sulwhasoo Concentrated Ginseng Cream"],[592,1,"Identify the question"],[594,1,"Write the article"],[596,1,"Place the product image"],[605,"alt","Sulwhasoo Concentrated Ginseng Cream"],[667,0,"Cream before or after serum?"],[668,0,"After cleansing, apply toner and serum. Finish by smoothing cream evenly over your face."],[669,"alt","Sulwhasoo Concentrated Ginseng Cream"],[670,"aria-label","Sample draft"],[679,0,"Which product fits this need?"],[681,0,"Content Studio"],[682,0,"Pair the approved need with Sulwhasoo Concentrated Ginseng Cream. Draft a guide to when to use it after cleansing."],[683,0,"Turn that question into an editorial."],[685,0,"A customer question becomes an article."],[687,0,"Create content"],[688,0,"Should you moisturize after washing or before bed? The question becomes the headline. A product image accompanies the routine."],[689,0,"Open the draft to review it."],[691,0,"Connect customer needs to your products."],[694,0,"Review the article and product photo together. This draft addresses when to moisturize in cold weather."],[695,0,"What would this look like as a Reel?"],[697,0,"Show how to use the product in a Reel."],[699,0,"Instagram production guide"],[700,0,"A 30-second Reel shows the cream being warmed between fingertips, smoothed over the cheek and pressed in gently."],[701,0,"What should viewers see first on TikTok?"],[703,0,"Plan the opening shot and captions."],[705,0,"TikTok production guide"],[706,0,"Open on the jar, then cut to the amount and texture on a fingertip. Each shot pairs its timing with on-screen copy."],[707,0,"Turn the timing question into an FAQ."],[709,0,"Answer customers’ questions directly."],[712,0,"Should cream go before or after essence? A short answer is ready for the product page."],[713,0,"Now structure product details, directions and supporting evidence for AI."],[714,0,"Sample draft"],[715,0,"Production guide · Storyboard and caption excerpts"],[716,0,"Service screenshot"],[717,0,"Illustrative creation sequence"],[719,0,"View full screen"],[727,"aria-label","View full screen"],[729,0,"Service screenshot"],[730,0,"Close ×"],[732,"alt","Content Studio"],[733,"aria-label","Screen 6"],[738,0,"Structured product data"],[739,0,"Make product details\neasier for AI to read."],[740,0,"Schema AI Agent reads product pages and images to identify\n"],[740,1,"\nSchema markup tells AI what each detail means\nand links it to supporting evidence, such as test results."],[741,0,"product names, ingredients, benefits and directions."],[744,"alt","Sulwhasoo Concentrated Ginseng Cream"],[746,0,"Who is it for?"],[747,0,"Audience and benefits"],[749,0,"What supports the claims?"],[750,0,"Ingredients, study results and reviews"],[752,0,"How do I use it?"],[753,0,"Routine and FAQs"],[754,"aria-label","Screen 7"],[761,0,"Schema markup example"],[762,0,"Product details, labeled for AI."],[763,0,"The agent sorts details from text and images into ingredients, benefits and directions."],[769,"alt","Sulwhasoo product detail sheet"],[772,0,"Description"],[775,0,"Audience"],[778,0,"Benefits"],[781,0,"Ingredients"],[784,0,"Study results"],[787,0,"Directions"],[790,0,"Reviews"],[791,"aria-label","Screen 8"],[797,0,"Site audit"],[798,0,"Can AI find the facts\nbehind the product?"],[799,0,"The site audit compares the product page with its structured data to check "],[799,1,"."],[800,0,"whether AI can identify the product, its ingredients, benefits and directions"],[810,"alt","Run scan"],[813,0,"Run scan"],[831,0,"Checking URL"],[832,0,"Connecting to the Sulwhasoo US store."],[834,0,"Checking crawler access"],[835,0,"Checking which pages search crawlers can read."],[837,0,"Finding key pages"],[838,0,"Locating the product and brand pages."],[840,1,"URL"],[844,1,"Crawler"],[848,1,"Pages"],[852,1,"Analysis"],[856,1,"Report"],[877,0,"Analyzing pages"],[878,0,"Comparing product copy and images with page markup."],[880,0,"Preparing report"],[881,0,"Compiling scores and recommendations for 20 checks."],[883,0,"Report ready"],[884,0,"Review the findings and suggested improvements."],[886,1,"URL"],[890,1,"Crawler"],[894,1,"Pages"],[898,1,"Analysis"],[902,1,"Report"],[911,0,"Scoring guide"],[917,0,"Area"],[918,0,"Max"],[919,0,"Earned"],[920,0,"Lost"],[921,0,"Open"],[924,0,"Technical setup"],[930,0,"Content quality"],[936,0,"Trust & evidence"],[942,0,"Customer Q&A"],[947,1,"Brand markup 10 · Main product link 2"],[948,0,"12 points lost in technical setup"],[949,"aria-label","Scoring guide"],[953,0,"Area"],[954,0,"Item"],[955,0,"Criteria"],[956,0,"Max"],[957,0,"Earned"],[958,0,"Lost"],[959,0,"Open"],[962,0,"Technical setup"],[963,0,"Access and Crawling"],[964,0,"Check that the page responds and search crawlers can access it."],[970,0,"Indexing and Canonical URL"],[971,0,"Check indexing directives and the canonical URL."],[977,0,"Page-specific JSON-LD"],[978,0,"Check the structured data for the product page."],[984,0,"Main Product Link"],[985,0,"Check whether WebPage.mainEntity references the main product."],[991,0,"Options, Offers and References"],[992,0,"Verify that each variant’s offer references the correct product."],[998,0,"Review JSON-LD Check"],[999,0,"Compare the rating and review count with the totals shown on the page."],[1005,0,"Brand Markup"],[1006,0,"Verify page and publisher identity and compare supplied title, description, image and sources."],[1012,0,"Markup and content"],[1013,0,"Compare product copy, attributes, FAQs, steps, SKU and breadcrumbs with page content."],[1020,0,"Content quality"],[1021,0,"HTML Structure"],[1022,0,"Check for a main heading, section headings and readable body text."],[1028,0,"Product Description"],[1029,0,"Compare the subjects and product features shown in images with the body text."],[1035,0,"Benefits and Effects"],[1036,0,"Check that the HTML identifies the main benefits and who they apply to."],[1042,0,"Ingredients"],[1043,0,"Check ingredient names, roles, processing methods and comparison figures."],[1049,0,"How to Use"],[1050,0,"Compare the steps, method and amount to use."],[1056,0,"Test Results"],[1057,0,"Check values, units, comparators and test grades."],[1063,0,"Information Relationships"],[1064,0,"Weight the claim checks equally across benefits, usage and tests."],[1070,0,"Brand Content and Structure"],[1071,0,"Check the headings, brand focus and whether the text covers key information shown in images."],[1078,0,"Trust & evidence"],[1079,0,"Product Information and Testing"],[1080,0,"Check price, currency and stock by sales model, and review totals. Check that test results identify the subjects and conditions."],[1086,0,"Evidence Behind Brand Research"],[1087,0,"Check when and by whom the research was conducted, how the technology relates to ingredients and where the findings originate."],[1094,0,"Customer Q&A"],[1095,0,"Product Choice and Use"],[1096,0,"Check whether the page answers questions about ingredients, benefits, usage and available sizes."],[1102,0,"Brand Values"],[1103,0,"Check that the page explains the brand’s aims, heritage, research focus and value to customers."],[1110,0,"Total"],[1117,"alt","Schema markup recommendations"],[1126,0,"FAQ example · Ginseng Cream"],[1128,0,"The usage FAQ is missing."],[1129,0,"The usage FAQ now matches."],[1132,0,"Item"],[1133,0,"On the page"],[1134,0,"Structured data"],[1136,0,"Product name"],[1137,0,"Found"],[1138,0,"Found"],[1140,0,"Directions"],[1141,0,"Found"],[1142,0,"Found"],[1144,0,"Usage FAQ"],[1145,0,"Found"],[1147,0,"Missing"],[1148,0,"Found"],[1149,0,"Cream before or after serum?"],[1150,0,"Apply the cream after your essence."],[1157,0,"Start with the official site."],[1159,0,"Site scan"],[1160,0,"Enter the US Sulwhasoo site address and select Run scan."],[1161,0,"See what AI can read on a product page."],[1163,0,"Which pages should we check?"],[1165,0,"Page discovery"],[1166,0,"After checking crawler access, the service identifies product and editorial pages."],[1167,0,"This US audit covered UV Daily Cream and About Us."],[1169,0,"Does the code match the page?"],[1171,0,"Analysis and reporting"],[1172,0,"Compare images and visible text with HTML and structured data, including product names, directions and evidence."],[1173,0,"The findings are grouped into a report."],[1175,0,"Where should we start?"],[1177,0,"Scoring guide"],[1178,0,"Product and editorial pages each carry 50 points. We track points earned, deducted and unverified across 20 items."],[1179,0,"Technical setup lost the most points. Start with the main product link."],[1181,0,"Which product does this page describe?"],[1183,0,"Schema markup recommendations"],[1184,0,"The audit could not verify a link to the main product. Compare the existing code with the proposed change."],[1185,0,"Identify UV Daily Cream as the main product in the code."],[1187,0,"One example is a usage FAQ."],[1189,0,"Ginseng Cream FAQ example"],[1190,0,"Suppose the routine appears only on the product page. Add the question and answer to the structured data."],[1192,"aria-label","Usage FAQ"],[1193,0,"Before"],[1194,0,"After"],[1196,0,"The page shows the FAQ, but the structured data omits it."],[1197,0,"The details match. Does AI now cite the official site?"],[1198,0,"Sample site check"],[1200,0,"View full screen"],[1201,0,"View all 20 scoring criteria"],[1209,"aria-label","View full screen"],[1211,0,"Sample site check"],[1212,0,"Close ×"],[1216,"alt","Run scan"],[1219,0,"Run scan"],[1224,0,"AI visibility analysis"],[1225,0,"Sulwhasoo appears.\nWho gets cited?"],[1226,0,"Ask several AI services the same question repeatedly. Check "],[1226,1," separately."],[1227,0,"brand mentions and official site citations"],[1243,0,"Illustrative answer and source"],[1245,0,"My skin feels tight after cleansing. Which cream should I use, and when?"],[1247,0,"For tightness after cleansing, consider a moisturizing cream."],[1248,1," is one option. A common routine is to apply cream after serum."],[1249,0,"Sulwhasoo Concentrated Ginseng Cream"],[1251,0,"Routine source"],[1261,0,"sulwhasoo.com · Not cited"],[1265,1,"Ask anything"],[1269,0,"Sulwhasoo mentioned"],[1270,0,"Official site not cited"],[1272,0,"Sulwhasoo was mentioned. Another brand supplied the guide."],[1280,"alt","Overview"],[1282,0,"AI visibility"],[1284,0,"Citation rate"],[1286,0,"Recommended"],[1293,0,"My skin feels tight after washing. Which cream should I use, and when?"],[1302,1," is one option. Try it after serum."],[1303,0,"Sulwhasoo Concentrated Ginseng Cream"],[1306,1,"Another brand’s guide"],[1310,0,"Brand mentioned"],[1311,0,"Yes"],[1312,0,"Official site cited"],[1313,1,"No"],[1320,1," goes on last. Smooth it gently over your face."],[1321,0,"Sulwhasoo Concentrated Ginseng Cream"],[1324,1,"Sulwhasoo · Directions"],[1328,0,"Brand mentioned"],[1329,0,"Yes"],[1330,0,"Official site cited"],[1331,1,"Yes"],[1335,"alt","Visibility by AI"],[1337,0,"AI engine ranking"],[1347,2,"Google AI Mode"],[1354,0,"No data"],[1356,"alt","ChatGPT performance"],[1358,0,"AI visibility"],[1360,0,"Citation rate"],[1362,0,"Recommended"],[1365,"alt","Answer details"],[1366,0,"Mention "],[1366,1,"Citation "],[1367,0,"Yes"],[1368,0,"No"],[1375,0,"How often does AI mention Sulwhasoo?"],[1377,0,"Overview"],[1378,0,"Compare brand mentions with citations of the official site. A familiar name can appear without a link to the brand."],[1379,0,"See how two assistants answer the same question."],[1381,0,"Same question. Different answers."],[1383,0,"One question, two sources"],[1384,0,"Both recommend Sulwhasoo. In this example, ChatGPT cites another brand’s guide. Gemini links to Sulwhasoo."],[1385,0,"Does this pattern hold across other questions?"],[1387,0,"Compare visibility across many questions."],[1389,0,"Visibility by AI"],[1390,0,"Over the same period, Sulwhasoo appeared in 56.5% of Gemini answers, 55.8% of ChatGPT answers and 29.7% of Google AI Mode answers."],[1391,0,"Open the answers to understand the difference."],[1393,0,"How does ChatGPT compare?"],[1395,0,"ChatGPT performance"],[1396,0,"Compare mentions with official site citations, then see how performance varies by question type."],[1397,0,"Open a response about firming serums."],[1399,0,"Look beyond the product name."],[1401,0,"Answer details"],[1402,0,"This answer about firming serums mentions Sulwhasoo without citing its website. That is why we track both signals."],[1403,0,"Use recurring strengths and weaknesses to decide what to improve."],[1404,0,"Service screenshot"],[1405,0,"Illustrative AI responses"],[1407,0,"View full screen"],[1414,"aria-label","View full screen"],[1416,0,"Service screenshot"],[1417,0,"Close ×"],[1419,"alt","Overview"],[1420,"aria-label","Screen 9"],[1426,0,"What works?\nWhat needs work?"],[1427,0,"See where Sulwhasoo stands in AI answers. "],[1427,1," and when to respond."],[1428,0,"Decide what to strengthen, fix or invest in"],[1431,"aria-label","Example brand SWOT analysis"],[1434,1,"Build strengths"],[1438,0,"AI mentions Sulwhasoo"],[1441,1,"Close gaps"],[1445,0,"Few official site citations"],[1448,1,"Invest in growth"],[1452,0,"Rising interest in hydration"],[1455,1,"Respond quickly"],[1459,0,"AI cites a competitor’s guide"],[1470,"alt","Sulwhasoo cream product page"],[1471,"alt","Sulwhasoo product details"],[1472,"alt","Sulwhasoo skincare"],[1473,"alt","Sulwhasoo test results"],[1476,0,"Example brand SWOT analysis · Strength"],[1477,0,"Expand morning and evening routines"],[1478,0,"Show how to use the cream in the morning and at night. Build on the fact that AI already recommends it."],[1480,0,"Example brand SWOT analysis · Weakness"],[1481,0,"Clarify the order of use"],[1482,0,"Explain whether serum or cream comes first on the product page and in the FAQ. Then check which source AI cites."],[1484,0,"Example brand SWOT analysis · Opportunity"],[1485,0,"Invest in a skincare video"],[1486,0,"As interest in hydration grows, fund a short video showing what to apply after cleansing."],[1488,0,"Example brand SWOT analysis · Threat"],[1489,0,"Respond to rival citations"],[1490,0,"Check the competing guide AI cited. Add evidence from product tests to the official page, then ask the same question again."],[1491,"aria-label","Screen 10"],[1494,0,"Will AI cite our site now?"],[1495,0,"After implementing "],[1495,1," at Amorepacific, we ask "],[1495,2,"."],[1500,0,"several AI engines the same question"],[1503,0,"“My skin feels tight after cleansing. Which cream should I use, and when?”"],[1504,"aria-label","Before and after Agentic GEO"],[1505,0,"Before"],[1506,0,"After"],[1509,"alt","Sulwhasoo Concentrated Ginseng Cream"],[1513,0,"Product · Sulwhasoo Concentrated Ginseng Cream"],[1514,0,"Routine source"],[1517,0,"A competitor’s guide"],[1518,0,"The product is mentioned, but the instructions come from another site."],[1520,0,"Sulwhasoo’s guide"],[1521,0,"AI now cites the updated guide on the official site."],[1523,0,"AI engines citing the site"],[1528,0,"✓ Cited"],[1529,0,"– Not cited"],[1532,0,"✓ Cited"],[1533,0,"– Not cited"],[1536,0,"✓ Cited"],[1537,0,"– Not cited"],[1540,0,"✓ Cited"],[1541,0,"– Not cited"],[1544,0,"✓ Cited"],[1545,0,"– Not cited"],[1546,0,"Back to home"]].map(([index, key, en]) => {
   const el = elements[index];
   if (typeof key === 'string') {
@@ -310,52 +313,69 @@ const translations = [[0,"aria-label","Screen 1"],[2,0,"Is our brand in the answ
   const ko = node.data;
   return english => node.data = english ? en : ko;
 });
-const languageBar = document.querySelector('.geo-languages');
-const player = document.querySelector('video');
+const languageBar = page.querySelector('.geo-languages');
+const player = page.querySelector('video');
+// Setting src, even with preload=none, can allocate a media pipeline in
+// WebKit. A phone scroll should only ever encounter the poster.
+const manualFilm = phone.matches || reduce;
+const playCover = document.createElement('button');
+if(manualFilm){
+  const wrapper=document.createElement('div');
+  wrapper.className='film-wrapper';
+  playCover.className='play-cover';
+  playCover.type='button';
+  player.before(wrapper);
+  wrapper.append(player,playCover);
+  player.controls=false;
+  playCover.onclick=()=>{
+    player.src=player.dataset.src;
+    player.controls=true;
+    playCover.hidden=true;
+    player.play().catch(()=>{
+      if(!signal.aborted && player.hasAttribute('src'))releaseFilm();
+    });
+  };
+}
 const captions = player.addTextTrack('subtitles','English','en');
 if(typeof VTTCue!=='undefined') for (const [start,end,text] of [[0,2.8,"Which cream will AI recommend?"],[4,8.35,"We listen to what customers are asking for."],[8.35,12.7,"We connect their needs to product ingredients and benefits."],[12.7,16.4,"So our brand appears more often in AI answers."],[16.4,22.45,"We create brand content in the words customers use."],[22.45,26.6,"Whichever AI they ask."]]
 ) captions.addCue(new VTTCue(start,end,text));
-const originalTitle = document.title;
-const intro = document.querySelector('header p');
-const hint = document.querySelector('.film-guide').lastChild;
+
+const intro = page.querySelector('header p');
+const hint = page.querySelector('.film-guide').lastChild;
 const koreanHeader = [intro.firstChild.textContent,intro.lastChild.data,hint.data];
 function switchEdition(lang) {
   const english = lang === 'en';
-  const anchor = [...document.querySelectorAll('.sheet,.tour-track,.story-art')].reverse()
+  const anchor = [...page.querySelectorAll('.sheet,.tour-track,.story-art')].reverse()
     .find(el=>el.getBoundingClientRect().top<=innerHeight*.42 && el.getBoundingClientRect().bottom>0);
   const top = anchor?.getBoundingClientRect().top;
-  document.documentElement.lang = lang;
-  document.title = english ? 'AI Search Optimization for Sulwhasoo · Agentic GEO' : originalTitle;
+  page.lang = lang;
+
   languageBar.setAttribute('aria-label',english?'Language':'언어 선택');
   for (const btn of languageBar.children) btn.setAttribute('aria-pressed',String(btn.lang===lang));
   const header = english ? ['AI search optimization for Sulwhasoo','Let customer voices guide your content\nand see how AI introduces Amorepacific.','Scroll to explore Agentic GEO'] : koreanHeader;
   intro.firstChild.textContent=header[0];
-  document.querySelector('.dock-title').textContent=header[0];
+  page.querySelector('.dock-title').textContent=header[0];
   intro.lastChild.data=header[1];
   hint.data=header[2];
+  playCover.setAttribute('aria-label',english?'Play overview video':'소개 영상 재생');
   captions.mode=english?'showing':'disabled';
   player.setAttribute('aria-label',english?'Agentic GEO overview':'Agentic GEO 소개 영상');
   translations.forEach(apply=>apply(english));
-  if(anchor) navigateTour(scrollY+anchor.getBoundingClientRect().top-top);
+  if(anchor) window.scrollBy({top:anchor.getBoundingClientRect().top-top,behavior:'instant'});
 }
-let initialLang=document.documentElement.lang;
-try { initialLang ||= localStorage.getItem('agentic-geo-language'); } catch {}
-switchEdition(initialLang==='en'?'en':'ko');
+switchEdition(page.lang);
 languageBar.onclick = event => {
   const lang=event.target.closest('button')?.lang;
-  if(!lang || lang===document.documentElement.lang) return;
+  if(!lang || lang===page.lang) return;
   stopSearch();
   switchEdition(lang);
-  stopSearch=startSearchDemo(document.querySelector('.search-demo'));
+  stopSearch=startSearchDemo(page.querySelector('.search-demo'));
   update();
-  try {localStorage.setItem('agentic-geo-language',lang)} catch {}
-  const url=new URL(location.href);
-  if(url.searchParams.has('lang')) {url.searchParams.set('lang',lang);history.replaceState(null,'',url)}
 };
-let stopSearch=startSearchDemo(document.querySelector('.search-demo'));
-const stage = document.querySelector('.markup-stage');
+let stopSearch=startSearchDemo(page.querySelector('.search-demo'));
+const stage = page.querySelector('.markup-stage');
 const productPage = stage.querySelector('.map-page');
-Object.assign(productPage.querySelector('img').dataset, document.querySelectorAll('.swot-action')[1].dataset);
+Object.assign(productPage.querySelector('img').dataset, page.querySelectorAll('.swot-action')[1].dataset);
 // Project a rectangle onto four corners on the 1280px Folio canvas (TL, TR, BR, BL).
 function projectPanel(el,h,[x,y,r,t,u,v,l,b]){
   const dx=r-u,dy=t-v,ex=l-u,ey=b-v,det=dx*ey-ex*dy;
@@ -379,7 +399,7 @@ resumeCopy.className='map-summary';
 resumeCopy.innerHTML='<h2></h2><p></p><div class="map-engines" aria-hidden="true"></div><p class="map-cite"><b></b><span></span><em></em></p>';
 mapCopy.append(resumeCopy);
 const engineStrip=resumeCopy.querySelector('.map-engines');
-document.querySelectorAll('header .overview-marks i').forEach(icon=>{
+page.querySelectorAll('header .overview-marks i').forEach(icon=>{
   const mark=icon.cloneNode();
   mark.style.removeProperty("animation-delay");
   mark.style.removeProperty('animation');
@@ -388,7 +408,7 @@ document.querySelectorAll('header .overview-marks i').forEach(icon=>{
 const resume=document.createElement('div');
 resume.className='map-profile';
 resume.innerHTML='<header><img alt=""><div><small>Sulwhasoo</small><strong></strong></div></header>'+pins.map((pin,i)=>'<div style="--delay:'+i*.09+'s"><b></b><span></span></div>').join('')+'<footer>↗ sulwhasoo.com</footer>';
-Object.assign(resume.querySelector('img').dataset, document.querySelector('[data-channel="FAQ"] img').dataset);
+Object.assign(resume.querySelector('img').dataset, page.querySelector('[data-channel="FAQ"] img').dataset);
 const audienceRow=resume.children[2];
 audienceRow.classList.add('map-audience');
 const [,description,,benefits,ingredient]=resume.children;
@@ -464,7 +484,7 @@ branch.innerHTML=`
 stage.insertBefore(branch,pins[0]);
 let lastProgress=-1;
 const detailShot=productPage.querySelector('.map-source');
-Object.assign(detailShot.dataset, document.querySelectorAll('.swot-action')[3].dataset);
+Object.assign(detailShot.dataset, page.querySelectorAll('.swot-action')[3].dataset);
 const magnify=document.createElement('button');
 magnify.type='button';
 magnify.className='map-enlarge';
@@ -473,7 +493,7 @@ stage.append(magnify);
 const viewer=document.createElement('dialog');
 viewer.className='map-viewer';
 viewer.innerHTML='<button type="button" aria-label="Close">×</button><img alt="">';
-document.body.append(viewer);
+page.append(viewer);
 magnify.onclick=()=>{
   viewer.children[1]?.remove();
   const expanded=stage.dataset.profile==='true'?resume.cloneNode(true):detailShot.cloneNode();
@@ -495,7 +515,7 @@ function alignSchema(progress){
     meter.style.setProperty('--travel',progress*4);
     lastProgress=progress;
   }
-  const lang=document.documentElement.lang;
+  const lang=page.lang;
   if(lastMap===step && mapLanguage===lang)return;
   lastMap=step;
   mapLanguage=lang;
@@ -523,9 +543,9 @@ canvas.width=0;
 // Allocate the backing store only while the transition is visible.
 function drawClip(){
   if(!canvas.width){
-    const scale=Math.min(2,devicePixelRatio * (window.frameElement?.getBoundingClientRect().width || innerWidth) / innerWidth);
-    canvas.width=Math.round(1280*scale);
-    canvas.height=Math.round(849*scale);
+    const density=Math.min(2,devicePixelRatio * scale());
+    canvas.width=Math.round(1280*density);
+    canvas.height=Math.round(849*density);
   }
   ctx.drawImage(clip,0,0,canvas.width,canvas.height);
 }
@@ -581,64 +601,89 @@ const folioObserver=new IntersectionObserver(([entry])=>{
     clip.play().catch(settleFolio);
   }
 },{threshold:[0,.68]});
-folioObserver.observe(stage);
-observeReveal(document.querySelector('.voice-sources'));
-document.querySelectorAll('.schema-field, .chat-sources, .swot-tabs').forEach(observeReveal);
-const cards=[...document.querySelectorAll('article')],reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const dock=document.querySelector('.manual nav');
-const counter=document.querySelector('.manual > .dock-count');
-const pad=n=>String(n).padStart(2,'0');
-counter.querySelector('small').textContent=pad(cards.length);
-const chapterDots=counter.querySelector('i');
-chapterDots.setAttribute('aria-hidden','true');
-chapterDots.replaceChildren(...cards.map(()=>document.createElement('b')));
-const articles=cards.map(card=>({card,art:card.querySelector('.story-art')}));
-const tracks=Array.from(document.querySelectorAll('.tour-track'),track=>({track,sticky:track.firstElementChild}));
+// The final frame is already present as an original image. On phones, avoid
+// opening a second decoder and a canvas for this brief decorative transition.
+if(phone.matches || reduce) settleFolio();
+else folioObserver.observe(stage);
+cleanup.push(observeReveal(page.querySelector('.voice-sources')));
+page.querySelectorAll('.schema-field, .chat-sources, .swot-tabs').forEach(row=>cleanup.push(observeReveal(row)));
+const tracks=Array.from(page.querySelectorAll('.tour-track'),track=>({track,sticky:track.firstElementChild}));
+for(const {track} of tracks)track.style.setProperty('--steps',track.dataset.count);
 // One chapter may contain several independent, viewport-high tablet tours.
-// Keep the original intrinsic size but detach offscreen pixels immediately.
+// Preserve intrinsic sizes and load only the visible frames on phones.
 const sceneImages=new Map();
+const placeholder='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+function loadImage(img){
+  const src=img.dataset.src;
+  const width=Number.parseInt(img.dataset.size,10);
+  const limit=img.closest('.search-demo')?360:1200;
+  const preview=innerWidth<=430 && width>limit && !img.dataset.previewFailed;
+  const path=preview?src.replace('/asset-', '/mobile/asset-')+'.webp':src;
+  if(img.getAttribute('src')!==path)img.src=path;
+}
 function refreshImages(group){
   const step=Number(group.track?.dataset.step||0);
-  for(const {img,blank,slide,large} of group.items){
+  for(const item of group.items){
+    const {img,slide,large}=item;
     // A single full-size capture can decode to 24 MiB. Prefetch only smaller slides.
-    const wanted=group.near && Math.abs(slide-step)<=(large?0:1);
-    const next=wanted?img.dataset.src:blank;
-    if(img.getAttribute('src')!==next)img.src=next;
+    const wanted=group.near && Math.abs(slide-step)<=(phone.matches||large?0:1);
+    const active=wanted && !document.hidden;
+    if(item.active===active && !document.hidden)continue;
+    item.active=active;
+    clearTimeout(item.timer);
+    if(!active){
+      // Reassigning src on every pass through a chapter repeatedly decodes
+      // the same pixels in WebKit. Reuse visited, size-bounded phone images.
+      if((innerWidth>430 || img.dataset.previewFailed || document.hidden) && img.src!==placeholder)img.src=placeholder;
+    }else if(phone.matches && group.track){
+      // Skip decoding full-size frames passed during a fling.
+      item.timer=setTimeout(()=>loadImage(img),100);
+    }else loadImage(img);
   }
 }
 const imageObserver=new IntersectionObserver(entries=>{
   for(const entry of entries){
     const group=sceneImages.get(entry.target);
+    if(!group)continue;
     group.near=entry.isIntersecting;
     refreshImages(group);
   }
-},{root:document,rootMargin:'400px 0px'});
-for(const img of document.querySelectorAll('article img[data-src]')){
+},{rootMargin:phone.matches?'100px 0px':'350px 0px'});
+for(const img of page.querySelectorAll('article img[data-src]')){
   const [width,height]=img.dataset.size.split(' ');
-  const blank='data:image/svg+xml,'+encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'" height="'+height+'"/>');
+  img.style.aspectRatio=width+' / '+height;
   const frame=img.closest('.tour-frame');
   const track=frame?.closest('.tour-track');
   const slide=track?Array.from(track.querySelectorAll('.tour-frame')).indexOf(frame):0;
   // Native lazy loading can defer the replacement itself, retaining the old bitmap.
   img.loading='eager';
   img.decoding='async';
-  img.src=blank;
+  img.onerror=()=>{
+    if(!img.src.includes('/mobile/'))return;
+    img.dataset.previewFailed='true';
+    img.src=img.dataset.src;
+  };
+  img.src=placeholder;
   // Hidden slides have no layout box. Observe their shared tablet instead.
   const target=frame?.parentElement||img.closest('.search-demo')||img;
   if(!sceneImages.has(target)){
     sceneImages.set(target,{track,items:[],near:false});
     imageObserver.observe(target);
   }
-  sceneImages.get(target).items.push({img,blank,slide,large:width*height>3000000});
+  sceneImages.get(target).items.push({img,active:false,slide,large:width*height>3000000});
 }
 
 // A throttled animation frame in Safari must not keep the cover film playing.
-let filmVisible=false,releaseTimer,resumeAt=0,autoResume=!reduce;
+let filmVisible=false,releaseTimer,resumeAt=0,autoResume=!manualFilm;
+player.poster='/images/posts/agentic-geo-sulwhasoo/cover.jpg';
 function releaseFilm(){
   clearTimeout(releaseTimer);
   if(!player.hasAttribute('src'))return;
   if(player.readyState)resumeAt=player.currentTime;
+  if(manualFilm){
+    playCover.hidden=false;
+    player.controls=false;
+  }
   player.removeAttribute('src');
   player.load();
 }
@@ -652,11 +697,12 @@ function syncFilm(){
   filmVisible=visible;
   clearTimeout(releaseTimer);
   if(!visible){
-    autoResume=!player.paused;
+    autoResume=!manualFilm && !player.paused;
     player.pause();
-    releaseTimer=setTimeout(releaseFilm,1200);
+    releaseTimer=setTimeout(releaseFilm,phone.matches?250:1200);
     return;
   }
+  if(manualFilm)return;
   if(!player.hasAttribute('src')){
     player.preload='metadata';
     player.src=player.dataset.src;
@@ -664,84 +710,88 @@ function syncFilm(){
   if(autoResume)player.play().catch(()=>{});
 }
 let inViewport=false;
-new IntersectionObserver(([entry])=>{
+const filmObserver=new IntersectionObserver(([entry])=>{
+  if(signal.aborted)return;
   inViewport=entry.isIntersecting;
   syncFilm();
-}).observe(player);
-document.addEventListener('visibilitychange',syncFilm);
-addEventListener('pagehide',()=>{
-  if(filmVisible)autoResume=!player.paused;
+});
+filmObserver.observe(player);
+document.addEventListener('visibilitychange',syncFilm,{signal});
+window.addEventListener('pagehide',()=>{
   filmVisible=false;
   player.pause();
   releaseFilm();
-});
-addEventListener('pageshow',syncFilm);
-let chapter=0,frame=0,settle;
-function update(){
-  // Collect geometry before changing styles so a scroll frame needs only one layout.
+},{signal});
+window.addEventListener('pageshow',syncFilm,{signal});
 
-  const boundary=innerHeight*.42;
-  const mapTop=stage.parentElement.parentElement.getBoundingClientRect().top;
-  const mapProgress=Math.max(0,Math.min(1,-mapTop/(innerHeight*2.65)));
-  let current=0;
-  for(const [index,item] of articles.entries()){
-    if(item.card.getBoundingClientRect().top<=boundary)current=index+1;
-    const distance=innerHeight-item.art.getBoundingClientRect().top;
-    item.next=reduce?1:Math.min(1,Math.max(0,distance/Math.min(innerHeight*.64,index===cards.length-1?410:640)));
-  }
+let frame=0;
+function update(){
+  if(signal.aborted)return;
+  // During route transitions Next may hide the article before unmount.
+  // A hidden sticky element has no usable offset for slide selection.
+  const zoom=scale();
+  if(!zoom || !page.isConnected)return;
+  const map=stage.closest('.sheet').getBoundingClientRect();
+  const art=stage.closest('.markup-demo');
+  const remaining=Math.max(1,map.height-art.getBoundingClientRect().height);
+  const progress=(parseFloat(getComputedStyle(art).top)*zoom-map.top)/remaining;
   for(const item of tracks){
     const {track,sticky}=item;
-    const distance=parseFloat(getComputedStyle(sticky).top)-track.getBoundingClientRect().top;
-    item.next=Math.max(-1,Math.min(2,distance/Math.max(1,track.offsetHeight-sticky.offsetHeight)));
+    const rect=track.getBoundingClientRect();
+    const travel=rect.height-sticky.getBoundingClientRect().height;
+    const distance=parseFloat(getComputedStyle(sticky).top)*zoom-rect.top;
+    item.next=Math.max(-1,Math.min(2,distance/Math.max(1,travel)));
   }
-  alignSchema(mapProgress);
-  for(const item of articles){
-    if(item.next===item.last)continue;
-    item.card.style.setProperty('--arrival',item.next);
-    item.last=item.next;
-  }
+  if(Number.isFinite(progress))alignSchema(Math.max(0,Math.min(1,progress)));
   for(const item of tracks){
-    if(item.next===item.last)continue;
+    if(!Number.isFinite(item.next) || item.next===item.last)continue;
     updateTour(item.track,item.next);
     item.last=item.next;
   }
-  if(current!==chapter){
-    chapter=current;
-    dock.classList.toggle('visible',chapter>0);
-    dock.classList.remove('moving');
-    counter.querySelector('span').textContent=pad(chapter);
-    chapterDots.querySelector('.current')?.classList.remove('current');
-    chapterDots.children[chapter-1]?.classList.add('current');
-  }
 }
 function schedule(){
-  if(!frame)frame=requestAnimationFrame(()=>{frame=0;update()});
+  if(!signal.aborted && !frame)frame=requestAnimationFrame(()=>{frame=0;update()});
 }
-addEventListener('scroll',()=>{
-  syncFilm();
+window.addEventListener('scroll',schedule,{passive:true,signal});
+window.addEventListener('resize',schedule,{signal});
+document.addEventListener('visibilitychange',()=>{
+  for(const group of sceneImages.values())refreshImages(group);
   schedule();
-  if(!chapter||reduce)return;
-  dock.classList.add('moving');
-  clearTimeout(settle);
-  settle=setTimeout(()=>dock.classList.remove('moving'),150);
-},{passive:true});
-document.addEventListener('visibilitychange',schedule);
+},{signal});
 update();
-document.querySelectorAll('.tour-track').forEach(track=>{
+page.querySelectorAll('.tour-track').forEach(track=>{
 const modal=track.querySelector('dialog');if(!modal)return;
 track.querySelector('.tour-open').onclick=()=>{const current=track.querySelector('.tour-frame[aria-hidden=false]');const expanded=current.firstElementChild.cloneNode(true);loadExpanded(expanded);modal.querySelector('.tour-expanded').replaceChildren(expanded);modal.querySelector('.tour-modal-bar span').textContent=track.querySelector(current.querySelector('.production-guide')?'.guide-sample':current.querySelector('.channel-stage')?'.channel-sample':current.dataset.shot==='compare'?'.compare-sample':current.dataset.shot==='compose'?'.creation-sample':'.tour-sample').textContent;modal.showModal()};
 modal.onclose=()=>modal.querySelector('.tour-expanded').replaceChildren();
 modal.querySelector('button').onclick=()=>modal.close()})
-document.querySelectorAll('.story-example,.remeasure').forEach(root=>startCycle(root,i=>{
+page.querySelectorAll('.story-example,.remeasure').forEach(root=>cleanup.push(startCycle(root,i=>{
 if(root.classList.contains('remeasure')){root.querySelector('.citation-total strong span').textContent=1+i;root.querySelectorAll('.citation-engine').forEach(row=>row.dataset.cited=['gemini','chatgpt','google','naver','grok'].indexOf(row.dataset.engine)<=i);i=Number(i>0)}
 root.querySelectorAll('button[aria-pressed]').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
 for(const selector of ['.swot-plan','.swot-action'])root.querySelectorAll(selector).forEach((a,j)=>a.hidden=i!==j);
 if(root.classList.contains('remeasure')){root.dataset.scenario=i;root.querySelectorAll('.source-window>div').forEach((a,j)=>a.setAttribute('aria-hidden',String(i!==j)))}
-}));
-document.querySelectorAll('.tour-track button[data-frame]').forEach(b=>b.onclick=()=>selectChannel(b));
-const faq=document.querySelector('.faq-compare');
-startCycle(faq,i=>{
+})));
+page.querySelectorAll('.tour-track button[data-frame]').forEach(b=>b.onclick=()=>selectChannel(b));
+const faq=page.querySelector('.faq-compare');
+cleanup.push(startCycle(faq,i=>{
 faq.querySelectorAll('button').forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)));
 faq.querySelectorAll('p').forEach((el,j)=>el.hidden=i!==j);
-});
-addEventListener('resize',schedule);document.fonts.ready.then(schedule);new ResizeObserver(schedule).observe(document.querySelector('main'));
+ }));
+const layout=new ResizeObserver(schedule);
+layout.observe(page);
+return ()=>{
+  controller.abort();
+  layout.disconnect();
+  cancelAnimationFrame(frame);
+  stopSearch();
+  cleanup.forEach(stop=>stop());
+  filmObserver.disconnect();
+  imageObserver.disconnect();
+  settleFolio();
+  player.pause();
+  releaseFilm();
+  for(const group of sceneImages.values()){
+    for(const item of group.items)clearTimeout(item.timer);
+  }
+  sceneImages.clear();
+};
+}

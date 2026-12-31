@@ -332,3 +332,4 @@ dist
 # .pnp.*
 
 # End of https://www.toptal.com/developers/gitignore/api/node,yarn,nextjs,intellij,certificates,visualstudiocode
+/public/images/posts/agentic-geo-sulwhasoo/mobile/

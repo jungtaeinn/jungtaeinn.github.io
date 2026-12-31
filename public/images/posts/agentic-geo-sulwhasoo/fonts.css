@@ -1,0 +1,10 @@
+@font-face {
+  font-family: GeoStory;
+  src: url('/images/posts/agentic-geo-sulwhasoo/asset-07.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face{font-family:GuideInter;font-weight:500;src:url(/images/posts/agentic-geo-sulwhasoo/asset-08.woff2)}
+@font-face{font-family:IntroSerif;src:url(/images/posts/agentic-geo-sulwhasoo/asset-09.woff2)}
+@font-face{font-family:IntroBody;src:url(/images/posts/agentic-geo-sulwhasoo/asset-10.woff2)}
+@font-face{font-family:IntroLogo;src:url(/images/posts/agentic-geo-sulwhasoo/asset-11.woff2)}

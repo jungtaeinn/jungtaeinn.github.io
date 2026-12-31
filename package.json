@@ -3,10 +3,10 @@
   "version": "1.2.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/geo-previews.mjs && next dev",
     "posts:check": "node scripts/check-posts.mjs",
     "posts:pair": "node scripts/check-posts.mjs --pair",
-    "build": "pnpm posts:check && node scripts/check-security.mjs && next build && node scripts/secure-export.mjs && node scripts/check-site.mjs",
+    "build": "pnpm posts:check && node scripts/check-security.mjs && node scripts/geo-previews.mjs && next build && node scripts/secure-export.mjs && node scripts/check-site.mjs",
     "start": "next start",
     "lint": "next lint",
     "export": "pnpm build",

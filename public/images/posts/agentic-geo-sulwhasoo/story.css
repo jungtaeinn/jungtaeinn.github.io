@@ -93,7 +93,7 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 */
-*{box-sizing:border-box}html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}button{cursor:pointer;border:0}body{margin:0;min-width:1440px;--view:max(760px,100vh);--start:max(340px,37vh);font:500 18px GeoStory,sans-serif;color:#1d1d1f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}button{cursor:pointer;border:0}.geo-entry{margin:0;width:1440px;position:relative;--view:max(760px,100vh);--start:max(340px,37vh);font:500 18px GeoStory,sans-serif;color:#1d1d1f}
 
 .film-guide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:66px;padding:0 14px;background:transparent;color:#bc4b12;font:500 13px/1.4 GeoStory,sans-serif;letter-spacing:-.01em;border-radius:12px}
 .film-guide:focus-visible{outline:2px solid currentColor;outline-offset:3px}
@@ -139,12 +139,7 @@ nav{position:sticky;top:0;height:60px;display:flex;align-items:center;justify-co
 .social-channel-mark[data-platform='x'] {
   --channel-mark: url(/images/posts/agentic-geo-sulwhasoo/asset-06.svg);
 }
-@font-face {
-  font-family: GeoStory;
-  src: url('/images/posts/agentic-geo-sulwhasoo/asset-07.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
-}
+
 .geo-entry .story-film {
   height: min(780px, calc(var(--view) - var(--start) - 32px));
   aspect-ratio: 16/9;
@@ -3589,7 +3584,7 @@ body:has(.map-viewer[open]) {overflow:hidden}
 }
 @media (max-height: 820px) {
   .geo-entry .expanded + .manual,
-  body.geo-entry > .manual > main {
+  .geo-entry > .manual > main {
     padding-bottom: 12px;
   }
   .geo-entry .measure-sticky .measure-home {
@@ -5050,7 +5045,7 @@ body:has(.map-viewer[open]) {overflow:hidden}
 .geo-entry:lang(en) .swot-plan p {line-height:1.46}
 .geo-entry:lang(en) .swot-point button {letter-spacing:-.015em}
 .geo-entry:lang(en) .swot-point b {letter-spacing:-.032em}
-@font-face{font-family:GuideInter;font-weight:500;src:url(/images/posts/agentic-geo-sulwhasoo/asset-08.woff2)}
+
 .geo-languages{position:absolute;top:16px;right:max(24px,calc((100vw - 1388px)/2));z-index:10;display:flex;padding:3px;background:white;border:1px solid #dddde2;border-radius:22px}
 .geo-languages button{font:500 11px/26px GuideInter,sans-serif;letter-spacing:.05em;text-align:center;color:#73737e;border-radius:20px;background:none;width:48px;height:26px;padding:0}
 .geo-languages button:hover{color:#b34410}
@@ -5058,9 +5053,9 @@ body:has(.map-viewer[open]) {overflow:hidden}
 .geo-languages button:focus-visible{outline:2px solid #1466ba}
 .manual nav{padding-right:132px}
 
-@font-face{font-family:IntroSerif;src:url(/images/posts/agentic-geo-sulwhasoo/asset-09.woff2)}
-@font-face{font-family:IntroBody;src:url(/images/posts/agentic-geo-sulwhasoo/asset-10.woff2)}
-@font-face{font-family:IntroLogo;src:url(/images/posts/agentic-geo-sulwhasoo/asset-11.woff2)}
+
+
+
 header{height:var(--view);gap:0;padding:0;--copy:clamp(278px,34vh,446px);--hint:76px}
 .cover-copy{flex:none;height:var(--copy);display:flex;flex-direction:column;align-items:center;justify-content:center}
 .geo-word{display:flex;flex-direction:column;font:430 28px/1 IntroLogo,GeoStory,sans-serif;letter-spacing:-.044em}
@@ -5124,3 +5119,70 @@ header{height:var(--view);gap:0;padding:0;--copy:clamp(278px,34vh,446px);--hint:
   header .story-film{animation:cover-in .56s .04s cubic-bezier(.22,.65,.23,1) both}
   @keyframes cover-in{from{opacity:0;translate:0 22px}to{opacity:1;translate:0 0}}
 }
+
+/* The page scrolls normally. Only the individual illustrated steps stick. */
+.geo-entry { background:white; color-scheme:light; text-size-adjust:100%; -webkit-text-size-adjust:100%; }
+.geo-entry > header {height:auto; padding:24px 0 0;}
+.geo-entry > header .story-film {width:1344px;height:756px;background:#f7f6f4}
+.geo-entry .manual nav, .geo-entry .dock-count { display:none }
+.geo-entry .geo-languages { right:32px;top:24px }
+.geo-entry .manual .sheet, .geo-entry .measure-sticky {min-height:0}
+.geo-entry .manual .sheet[data-scene="opening"] { min-height:0 }
+.geo-entry .manual .sheet[data-scene="markup"] {height:calc(920px + 200svh / var(--scale))}
+.geo-entry .markup-demo {height:920px;top:max(calc(70px / var(--scale)),calc((50svh + 30px) / var(--scale) - 460px))}
+.geo-entry .markup-stage { transform:none }
+.geo-entry .tour-track { --travel:45svh; height:calc(var(--device-height) + var(--steps) * var(--travel) / var(--scale)); }
+.geo-entry .tour-track .tour-sticky {top:max(calc(70px / var(--scale)),calc((50svh + 30px) / var(--scale) - var(--device-height) / 2))}
+.geo-entry .geo-loop, .geo-entry .geo-loop .tour-sticky {--device-height:860px}
+.geo-entry .manual main {padding-bottom:110px}
+.geo-entry dialog {zoom:calc(1 / var(--scale));overscroll-behavior:contain}
+@media (max-width: 700px) {
+  .geo-entry > header {--copy:650px;--hint:150px}
+  .geo-languages {padding:8px;border-radius:64px}
+  .cover-copy .geo-word {font-size:58px}
+  .cover-copy .geo-word strong {font-size:94px}
+  .cover-copy p {font-size:45px;line-height:1.55;text-wrap:balance;max-width:1340px}
+  .cover-copy b {font-size:64px;margin:40px 0 20px}
+  .overview-marks {transform:scale(2.2);margin-top:68px}
+  .film-guide {font-size:42px;gap:12px}
+  .film-guide svg {width:36px;height:52px}
+  .geo-entry > header .story-film {zoom:2.8;width:480px;height:270px}
+  .geo-entry .manual .sheet .story-copy:not(.markup-stage *) {width:1290px}
+  .geo-entry .manual .sheet .story-copy:not(.markup-stage *) h2 {font-size:84px}
+  .geo-entry .manual .sheet .story-copy:not(.markup-stage *) p {width:auto;max-width:1260px;font-size:47px;line-height:1.5}
+  .geo-entry .story-label {font-size:40px}
+  .geo-entry .story-label .service-role {font-size:34px}
+  .geo-entry .tour-open {font-size:38px;padding-block:18px}
+  .geo-entry .tour-track {--travel:30svh}
+  .geo-entry .manual .sheet .tour-sticky,.geo-entry .markup-demo {top:calc(86px / var(--scale))}
+  .geo-entry .measure-home {font-size:40px;min-height:150px}
+  .geo-entry {-webkit-text-size-adjust:none}
+  .geo-languages button {width:160px;height:102px;font-size:42px;line-height:102px;border-radius:60px}
+  .geo-entry .manual .tour-track:not(.geo-loop) {--device-height:1880px}
+  .geo-entry .manual .tour-track:not(.geo-loop) .tour-sticky {flex-direction:column;justify-content:flex-start;gap:52px}
+  .geo-entry .tour-track:not(.geo-loop) .tour-device {height:638px;zoom:1.34}
+  .geo-entry .manual .tour-notes {width:1240px;font-size:44px;line-height:1.4}
+  .geo-entry .manual .tour-scene h3 {font-size:58px;line-height:1.2}
+  .geo-entry .manual .tour-scene p {font-size:44px;line-height:1.4}
+  .geo-entry .manual :is(.tour-service,.tour-step,.tour-step b) {font-size:39px}
+  .geo-entry .measure-panel {width:100%;grid-template-columns:200px 420px 1fr}
+  .geo-entry .citation-engine {min-height:66px}
+  .geo-entry .markup-demo .story-copy {top:860px;left:40px;width:1260px}
+  .geo-entry .manual .sheet[data-scene="markup"] {height:calc(1630px + 115svh / var(--scale))}
+  .geo-entry .markup-demo {height:1630px;align-items:flex-start}
+  .geo-entry .geo-loop,.geo-entry .geo-loop .tour-sticky {--device-height:1370px}
+  .geo-entry .flow-stage {--size:400px;height:840px}
+  .geo-entry .flow-stage li:last-child {top:600px;width:1000px}
+  .geo-entry .manual [data-scene="next"] .story-copy {display:block}
+  .geo-entry .manual [data-scene="next"] .story-copy h2 {margin:32px 0}
+  .geo-entry .manual .sheet .story-copy {height:auto;min-height:0}
+  .geo-entry .manual .sheet .story-copy p {max-width:100%}
+  .geo-entry .manual .sheet .markup-stage .story-copy p {width:100%;font-size:46px}
+  .geo-entry .measure-sticky .story-art,.geo-entry .remeasure {width:1300px;max-width:100%;margin-inline:auto}
+  .geo-entry .manual .tour-track:not(.geo-loop) .tour-notes {order:-1}
+  .geo-entry .manual .tour-device, .geo-entry .manual .sheet .story-copy {animation:none}
+}
+.film-wrapper {position:relative;flex:none}
+.film-wrapper .story-film {display:block}
+.play-cover {position:absolute;inset:0;background:transparent;color:white;border-radius:18px}
+.play-cover::before {content:"▶";display:grid;place-items:center;margin:auto;width:clamp(76px,13%,180px);aspect-ratio:1;border-radius:50%;background:#0009;font:60px/1 sans-serif}
