@@ -154,7 +154,7 @@ function updateTour(track, progress) {
 function scrollRange(track, sticky, zoom, count) {
     const rect = track.getBoundingClientRect();
     const top = parseFloat(getComputedStyle(sticky).top) * zoom;
-    const room = mobileLayout.matches ? Math.min(count * 224 * zoom, Math.max(0, top - 76)) : 0;
+    const room = mobileLayout.matches ? Math.min(count * 152 * zoom, Math.max(0, top - 76)) : 0;
     return {
         distance: top + room - rect.top,
         travel: Math.max(1, rect.height - sticky.getBoundingClientRect().height + 2 * room)
@@ -818,6 +818,69 @@ function pacedProgress(key, progress, count, now) {
 let retryIn;
 let frame=0;
 arrange();
+// Use the same scroll coordinates as the progress meters and channel buttons.
+// Each phone gesture chooses one destination, regardless of flick velocity.
+function swipeTargets() {
+  const zoom = scale();
+  const y = window.scrollY;
+  let up, down;
+  for (const pin of page.querySelectorAll('.geo-pin')) {
+    const track = pin.closest('.tour-track') || pin.closest('.sheet');
+    const count = Number(track.dataset.count || 4);
+    const {distance, travel} = scrollRange(track, pin, zoom, count);
+    const stride = travel / count;
+    const first = y - distance + stride / 2;
+    const last = first + stride * (count - 1);
+    // Between chapters, land on the next cover or previous final frame.
+    if (distance < 0) {
+      down = first;
+      break;
+    }
+    if (distance > travel) {
+      up = last;
+      continue;
+    }
+    const current = track.dataset.count ? Number(track.dataset.step) : lastMap;
+    if (current > 0) up = first + (current - 1) * stride;
+    if (current < count - 1) {
+      down = first + (current + 1) * stride;
+      break;
+    }
+  }
+  // Allow normal scrolling in the introduction and below the final sequence.
+  const reach = innerHeight * 0.65;
+  return {up: y - up <= reach ? up : undefined, down: down - y <= reach ? down : undefined};
+}
+let swipe;
+function cancelSwipe() { swipe = undefined; }
+page.addEventListener('touchstart', event => {
+  cancelSwipe();
+  if (!mobileLayout.matches || event.touches.length !== 1 ||
+      window.visualViewport?.scale > 1 || event.target.closest('dialog,video,input,textarea')) return;
+  const {clientX:x,clientY:y} = event.touches[0];
+  swipe = {x,y,...swipeTargets()};
+}, {passive:true,signal});
+page.addEventListener('touchmove', event => {
+  if (!swipe) return;
+  if (!event.cancelable || event.touches.length !== 1) return cancelSwipe();
+  if (swipe.handled) {
+    event.preventDefault();
+    return;
+  }
+  const point = event.touches[0];
+  const dy = swipe.y - point.clientY;
+  const target = dy > 0 ? swipe.down : swipe.up;
+  if (target === undefined || Math.abs(point.clientX - swipe.x) >= Math.abs(dy)) return cancelSwipe();
+  // Cancel the native fling on its first vertical move, including sub-threshold
+  // movement. Never capture taps, horizontal pans or two-finger zoom.
+  event.preventDefault();
+  if (Math.abs(dy) < 22) return;
+  swipe.handled = true;
+  pacing.clear();
+  window.scrollTo({top:target,behavior:reduce ? 'instant' : 'smooth'});
+}, {passive:false,signal});
+page.addEventListener('touchend', cancelSwipe, {passive:true,signal});
+page.addEventListener('touchcancel', cancelSwipe, {passive:true,signal});
 function update(){
   if(signal.aborted)return;
   // Apply measurements outside the observer callback to avoid resize loops.
