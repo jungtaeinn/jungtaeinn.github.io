@@ -8,6 +8,7 @@ import { formatDate } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import PostViews from '@/components/blog/post-views';
 import GeoTour from '@/components/blog/geo-tour';
+import GeoReading from './geo-reading';
 import { BlogPostingStructuredData, BreadcrumbStructuredData } from '@/components/seo/structured-data';
 import { Calendar, Tag } from 'lucide-react';
 import Image from 'next/image';
@@ -119,6 +120,7 @@ export default async function Article({ params, locale }: PostPageProps & { loca
           />
           <div className="sr-only"><PostViews slug={slug} locale={locale} article /></div>
           <GeoTour locale={locale} title={post.title} />
+          <GeoReading locale={locale} />
           {post.coverImage && <noscript><Image src={post.coverImage} alt={post.title} width={1600} height={900} /></noscript>}
         </article>
       ) : (
