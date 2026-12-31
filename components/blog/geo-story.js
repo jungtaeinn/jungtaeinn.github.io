@@ -152,7 +152,7 @@ function updateTour(track, progress) {
 /** Move to the selected result on the same scroll track as the tablet and notes. */
 function selectChannel(button) {
     const track = button.closest('.tour-track');
-    const sticky = button.closest('.tour-sticky');
+    const sticky = button.closest('.geo-pin') || button.closest('.tour-sticky');
     if (!track || !sticky)
         return;
     const progress = (Number(button.dataset.frame) + 0.5) / Number(track.dataset.count);
@@ -607,6 +607,50 @@ if(phone.matches || reduce) settleFolio();
 else folioObserver.observe(stage);
 cleanup.push(observeReveal(page.querySelector('.voice-sources')));
 page.querySelectorAll('.schema-field, .chat-sources, .swot-tabs').forEach(row=>cleanup.push(observeReveal(row)));
+// Lay out complete scenes at desktop size before scaling. WebKit's minimum
+// font size otherwise reflows small text independently of the artwork.
+const mobileLayout=matchMedia('(max-width: 700px)');
+const sections=page.querySelectorAll([
+  ':scope > header',
+  '.sheet:not(:has(.tour-track, .markup-demo))',
+  '.sheet:has(.tour-track) > .story-copy',
+  '.sheet:has(.tour-track) > .story-art > .story-copy',
+  '.tour-sticky', '.markup-demo'
+].join(','));
+const slots=new Map();
+const pendingSizes=new Map();
+const sizes=new ResizeObserver(entries=>{
+  for(const {target,contentRect} of entries){
+    if(contentRect.height)pendingSizes.set(target,contentRect.height);
+  }
+  schedule();
+});
+function resetLayout(){
+  sizes.disconnect();
+  pendingSizes.clear();
+  for(const [section,slot] of slots)slot.replaceWith(section);
+  slots.clear();
+}
+function arrange(){
+  resetLayout();
+  if(!mobileLayout.matches)return;
+  for(const section of sections){
+    const slot=document.createElement('div');
+    const content=document.createElement('div');
+    slot.className='geo-slot';
+    content.className='geo-desktop';
+    if(section.matches('.tour-sticky,.markup-demo'))slot.classList.add('geo-pin');
+    if(section.matches('header'))slot.classList.add('geo-cover');
+    section.before(slot);
+    slot.append(content);
+    content.append(section);
+    slots.set(section,slot);
+    slot.style.height=content.offsetHeight+'px';
+    sizes.observe(content);
+  }
+}
+mobileLayout.addEventListener('change',()=>{arrange();schedule()},{signal});
+cleanup.push(resetLayout);
 const tracks=Array.from(page.querySelectorAll('.tour-track'),track=>({track,sticky:track.firstElementChild}));
 for(const {track} of tracks)track.style.setProperty('--steps',track.dataset.count);
 // One chapter may contain several independent, viewport-high tablet tours.
@@ -725,18 +769,25 @@ window.addEventListener('pagehide',()=>{
 window.addEventListener('pageshow',syncFilm,{signal});
 
 let frame=0;
+arrange();
 function update(){
   if(signal.aborted)return;
+  // Apply measurements outside the observer callback to avoid resize loops.
+  for(const [content,height] of pendingSizes){
+    if(content.isConnected)content.parentElement.style.height=height+'px';
+  }
+  pendingSizes.clear();
   // During route transitions Next may hide the article before unmount.
   // A hidden sticky element has no usable offset for slide selection.
   const zoom=scale();
   if(!zoom || !page.isConnected)return;
   const map=stage.closest('.sheet').getBoundingClientRect();
-  const art=stage.closest('.markup-demo');
+  const art=stage.closest('.geo-pin') || stage.closest('.markup-demo');
   const remaining=Math.max(1,map.height-art.getBoundingClientRect().height);
   const progress=(parseFloat(getComputedStyle(art).top)*zoom-map.top)/remaining;
   for(const item of tracks){
-    const {track,sticky}=item;
+    const {track}=item;
+    const sticky=slots.get(item.sticky) || item.sticky;
     const rect=track.getBoundingClientRect();
     const travel=rect.height-sticky.getBoundingClientRect().height;
     const distance=parseFloat(getComputedStyle(sticky).top)*zoom-rect.top;

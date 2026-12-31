@@ -21,14 +21,18 @@ export default function GeoTour({ locale, title }: { locale: Locale; title: stri
     page.style.visibility = 'hidden';
     const styles = document.createElement('link');
     styles.rel = 'stylesheet';
-    styles.href = base + '/story.css?v=6';
+    styles.href = base + '/story.css?v=7';
     const resize = () => {
       const scale = Math.min(1, box.clientWidth / 1440);
       if (!scale) return;
       page.style.zoom = String(scale);
       page.style.setProperty('--scale', String(scale));
     };
-    const observer = new ResizeObserver(resize);
+    let resizeFrame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(resize);
+    });
     observer.observe(box);
     resize();
     let dispose: (() => void) | undefined;
@@ -44,6 +48,7 @@ export default function GeoTour({ locale, title }: { locale: Locale; title: stri
     return () => {
       styles.onload = styles.onerror = null;
       observer.disconnect();
+      cancelAnimationFrame(resizeFrame);
       dispose?.();
       shadow.replaceChildren();
     };

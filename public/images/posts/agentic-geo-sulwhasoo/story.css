@@ -5137,52 +5137,28 @@ header{height:var(--view);gap:0;padding:0;--copy:clamp(278px,34vh,446px);--hint:
 .geo-entry .manual main {padding-bottom:110px}
 .geo-entry dialog {zoom:calc(1 / var(--scale));overscroll-behavior:contain}
 @media (max-width: 700px) {
-  .geo-entry > header {--copy:650px;--hint:150px}
-  .geo-languages {padding:8px;border-radius:64px}
-  .cover-copy .geo-word {font-size:58px}
-  .cover-copy .geo-word strong {font-size:94px}
-  .cover-copy p {font-size:45px;line-height:1.55;text-wrap:balance;max-width:1340px}
-  .cover-copy b {font-size:64px;margin:40px 0 20px}
-  .overview-marks {transform:scale(2.2);margin-top:68px}
-  .film-guide {font-size:42px;gap:12px}
-  .film-guide svg {width:36px;height:52px}
-  .geo-entry > header .story-film {zoom:2.8;width:480px;height:270px}
-  .geo-entry .manual .sheet .story-copy:not(.markup-stage *) {width:1290px}
-  .geo-entry .manual .sheet .story-copy:not(.markup-stage *) h2 {font-size:84px}
-  .geo-entry .manual .sheet .story-copy:not(.markup-stage *) p {width:auto;max-width:1260px;font-size:47px;line-height:1.5}
-  .geo-entry .story-label {font-size:40px}
-  .geo-entry .story-label .service-role {font-size:34px}
-  .geo-entry .tour-open {font-size:38px;padding-block:18px}
+  .geo-entry {-webkit-text-size-adjust:none;text-size-adjust:none}
   .geo-entry .tour-track {--travel:30svh}
-  .geo-entry .manual .sheet .tour-sticky,.geo-entry .markup-demo {top:calc(86px / var(--scale))}
-  .geo-entry .measure-home {font-size:40px;min-height:150px}
-  .geo-entry {-webkit-text-size-adjust:none}
-  .geo-languages button {width:160px;height:102px;font-size:42px;line-height:102px;border-radius:60px}
-  .geo-entry .manual .tour-track:not(.geo-loop) {--device-height:1880px}
-  .geo-entry .manual .tour-track:not(.geo-loop) .tour-sticky {flex-direction:column;justify-content:flex-start;gap:52px}
-  .geo-entry .tour-track:not(.geo-loop) .tour-device {height:638px;zoom:1.34}
-  .geo-entry .manual .tour-notes {width:1240px;font-size:44px;line-height:1.4}
-  .geo-entry .manual .tour-scene h3 {font-size:58px;line-height:1.2}
-  .geo-entry .manual .tour-scene p {font-size:44px;line-height:1.4}
-  .geo-entry .manual :is(.tour-service,.tour-step,.tour-step b) {font-size:39px}
-  .geo-entry .measure-panel {width:100%;grid-template-columns:200px 420px 1fr}
-  .geo-entry .citation-engine {min-height:66px}
-  .geo-entry .markup-demo .story-copy {top:860px;left:40px;width:1260px}
-  .geo-entry .manual .sheet[data-scene="markup"] {height:calc(1630px + 115svh / var(--scale))}
-  .geo-entry .markup-demo {height:1630px;align-items:flex-start}
-  .geo-entry .geo-loop,.geo-entry .geo-loop .tour-sticky {--device-height:1370px}
-  .geo-entry .flow-stage {--size:400px;height:840px}
-  .geo-entry .flow-stage li:last-child {top:600px;width:1000px}
-  .geo-entry .manual [data-scene="next"] .story-copy {display:block}
-  .geo-entry .manual [data-scene="next"] .story-copy h2 {margin:32px 0}
-  .geo-entry .manual .sheet .story-copy {height:auto;min-height:0}
-  .geo-entry .manual .sheet .story-copy p {max-width:100%}
-  .geo-entry .manual .sheet .markup-stage .story-copy p {width:100%;font-size:46px}
-  .geo-entry .measure-sticky .story-art,.geo-entry .remeasure {width:1300px;max-width:100%;margin-inline:auto}
-  .geo-entry .manual .tour-track:not(.geo-loop) .tour-notes {order:-1}
+  .geo-entry .manual .sheet[data-scene="markup"] {height:calc(920px + 115svh / var(--scale))}
   .geo-entry .manual .tour-device, .geo-entry .manual .sheet .story-copy {animation:none}
 }
 .film-wrapper {position:relative;flex:none}
 .film-wrapper .story-film {display:block}
 .play-cover {position:absolute;inset:0;background:transparent;color:white;border-radius:18px}
 .play-cover::before {content:"▶";display:grid;place-items:center;margin:auto;width:clamp(76px,13%,180px);aspect-ratio:1;border-radius:50%;background:#0009;font:60px/1 sans-serif}
+.geo-slot {position:relative;width:1388px}
+.geo-cover {width:1440px}
+.geo-desktop {
+  position:absolute;top:0;left:0;display:flow-root;width:1388px;
+  zoom:calc(1 / var(--scale));transform-origin:top left;transform:scale(var(--scale));
+}
+.geo-cover .geo-desktop {width:1440px}
+.geo-cover header {height:auto;padding:24px 0 0}
+.geo-cover .story-film {width:1344px;height:756px}
+.geo-entry .geo-pin {position:sticky;top:calc(86px / var(--scale))}
+.geo-entry .geo-desktop :is(.tour-sticky,.markup-demo) {position:relative;top:0}
+.geo-entry .geo-desktop dialog {zoom:1}
+@media(max-width:700px){
+  .geo-entry .geo-languages {zoom:calc(1 / var(--scale));right:6px;top:6px}
+  .geo-entry .geo-languages button {font-size:9px;width:34px;height:20px;line-height:20px}
+}
