@@ -112,9 +112,9 @@ export default async function Article({ params, locale }: PostPageProps & { loca
           <h1 className="text-balance text-center text-xl font-bold tracking-tight sm:text-3xl">
             {post.title}
           </h1>
-          <div className="mx-auto mt-3 flex max-w-[20rem] flex-wrap justify-center gap-2 sm:max-w-[38rem]">{tags}</div>
+          <div className="mx-auto mt-3 flex max-w-[18rem] flex-wrap justify-center gap-2 sm:max-w-[38rem]">{tags}</div>
           <div
-            className="mx-auto mt-4 mb-5 max-w-2xl space-y-2 text-balance text-center text-sm leading-relaxed sm:space-y-0 text-muted-foreground sm:text-base sm:leading-relaxed [&:lang(ko)]:break-keep [&_strong]:text-foreground"
+            className="mx-auto mt-4 mb-5 max-w-2xl space-y-2 text-balance text-center text-sm leading-relaxed sm:space-y-0 text-muted-foreground sm:text-base sm:leading-relaxed [&:lang(ko)]:break-keep [&_strong]:text-foreground [&>p:last-child]:text-[#6e7580] dark:[&>p:last-child]:text-[#7888a0]"
             dangerouslySetInnerHTML={{ __html: content }}
           />
           <div className="sr-only"><PostViews slug={slug} locale={locale} article /></div>
