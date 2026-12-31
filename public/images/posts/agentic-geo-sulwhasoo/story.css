@@ -5090,7 +5090,7 @@ header{height:var(--view);gap:0;padding:0;--copy:clamp(278px,34vh,446px);--hint:
   font:500 13px/1 GeoStory,sans-serif; font-variant-numeric:tabular-nums;
   color:#777780; pointer-events:none; opacity:0; visibility:hidden;
 }
-.manual nav.visible + .dock-count {opacity:1;visibility:visible}
+.dock-count.visible {opacity:1;visibility:visible}
 .dock-count span {font-size:16px;font-weight:680;color:#1d1d1f}
 .dock-count small {font:inherit}
 .dock-count i {display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1vh,12px)}
@@ -5124,7 +5124,14 @@ header{height:var(--view);gap:0;padding:0;--copy:clamp(278px,34vh,446px);--hint:
 .geo-entry { background:white; color-scheme:light; text-size-adjust:100%; -webkit-text-size-adjust:100%; }
 .geo-entry > header {height:auto; padding:24px 0 0;}
 .geo-entry > header .story-film {width:1344px;height:756px;background:#f7f6f4}
-.geo-entry .manual nav, .geo-entry .dock-count { display:none }
+.geo-entry .manual nav {display:none}
+.geo-entry .dock-count {
+  top:calc(50% + 34px / var(--scale));
+  right:max(6px,calc((50vw - 720px) / var(--scale) + 12px));
+}
+@media (max-width:700px) {
+  .geo-entry .dock-count {zoom:calc(.76 / var(--scale));right:0;top:calc(50% + 45px)}
+}
 .geo-entry .geo-languages { right:32px;top:24px }
 .geo-entry .manual .sheet, .geo-entry .measure-sticky {min-height:0}
 .geo-entry .manual .sheet[data-scene="opening"] { min-height:0 }
@@ -5142,15 +5149,6 @@ header{height:var(--view);gap:0;padding:0;--copy:clamp(278px,34vh,446px);--hint:
   :host {width:100vw !important;margin-inline:calc(50% - 50vw) !important}
   .geo-entry .manual main {display:block;padding:14svh 0}
   .geo-entry .geo-cover {margin-bottom:calc(14svh / var(--scale))}
-  .geo-panel:not([data-visible]) .geo-index {opacity:0}
-  .geo-index {
-    position:absolute;bottom:9%;display:flex;align-items:center;gap:12px;
-    zoom:calc(1 / var(--scale));font:500 12px/1.5 GuideInter,sans-serif;
-    letter-spacing:.08em;color:#65656d;transition:opacity .18s;
-  }
-  .geo-index::before,.geo-index::after {
-    content:"";width:26px;height:1px;background:#d8dae0;
-  }
   .geo-entry .manual .sheet[data-scene="markup"] {height:auto;margin:0}
   .geo-entry .tour-track {height:var(--device-height)}
   .geo-entry .geo-rail {

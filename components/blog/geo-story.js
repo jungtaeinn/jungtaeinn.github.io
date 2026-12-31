@@ -642,14 +642,31 @@ page.querySelectorAll('.schema-field, .chat-sources, .swot-tabs').forEach(row=>c
 // Lay out complete scenes at desktop size before scaling. WebKit's minimum
 // font size otherwise reflows small text independently of the artwork.
 const mobileLayout=matchMedia('(max-width: 700px)');
+// The original chapter dock follows the ten scenes, including scenes
+// split into multiple phone cards. It never handles touch input.
+const chapters=Array.from(page.querySelectorAll('.sheet[data-scene]'));
+const dock=page.querySelector('.dock-count');
+dock.setAttribute('aria-hidden','true');
+const dots=chapters.map(()=>dock.querySelector('i').appendChild(document.createElement('b')));
+dock.querySelector('small').textContent=String(chapters.length);
+let chapter=-1;
+function updateDock(){
+  const center=(68+(window.visualViewport?.height || innerHeight))/2;
+  const next=chapters.findIndex(sheet=>{
+    const rect=sheet.getBoundingClientRect();
+    return rect.top<=center && rect.bottom>center;
+  });
+  if(next===chapter)return;
+  dots[chapter]?.classList.remove('current');
+  chapter=next;
+  dock.classList.toggle('visible',chapter>=0);
+  if(chapter>=0){
+    dots[chapter].classList.add('current');
+    dock.querySelector('span').textContent=String(chapter+1).padStart(2,'0');
+  }
+}
 const cards = [];
 const restoreCards = [];
-// Hide the previous page number in the margins of the centered card.
-const panelObserver=new IntersectionObserver(entries=>{
-  for(const entry of entries){
-    entry.target.toggleAttribute('data-visible',entry.intersectionRatio>=.5);
-  }
-},{threshold:.5,rootMargin:'-68px 0px 0px'});
 const pendingSizes=new Map();
 const sizes=new ResizeObserver(entries=>{
   for(const {target,contentRect} of entries){
@@ -658,7 +675,6 @@ const sizes=new ResizeObserver(entries=>{
   schedule();
 });
 function resetLayout(){
-  panelObserver.disconnect();
   sizes.disconnect();
   pendingSizes.clear();
   for(const restore of restoreCards.splice(0).reverse())restore();
@@ -715,14 +731,6 @@ function arrange(){
     wrapCard([copy,results]);
     wrapCard([next]);
   }
-  cards.forEach(({panel},index)=>{
-    const number=document.createElement('span');
-    number.className='geo-index';
-    number.setAttribute('aria-hidden','true');
-    number.textContent=String(index+1).padStart(2,'0')+' / '+cards.length;
-    panel.append(number);
-    panelObserver.observe(panel);
-  });
 }
 mobileLayout.addEventListener('change',()=>{arrange();schedule()},{signal});
 cleanup.push(resetLayout);
@@ -1048,6 +1056,7 @@ function update(){
   // A hidden sticky element has no usable offset for slide selection.
   const zoom=scale();
   if(!zoom || !page.isConnected)return;
+  updateDock();
   clearTimeout(retryTimer);
   retryIn = Infinity;
   const now = performance.now();
