@@ -1,0 +1,25 @@
+/* The embedded story keeps its 1440px canvas. Enlarge the cover and
+   touch targets when that canvas is scaled down for a portrait phone. */
+@media (max-aspect-ratio: 1/1) {
+  .geo-entry > header { --copy: 670px; --hint: 146px; }
+  .geo-languages { transform: scale(3.4); transform-origin: top right; top: 30px; right: 32px; }
+  .cover-copy .geo-word { font-size: 58px; }
+  .cover-copy .geo-word strong { font-size: 94px; }
+  .cover-copy p { font-size: 45px; line-height: 1.55; text-wrap: balance; max-width: 1350px; }
+  .cover-copy b { font-size: 64px; margin: 40px 0 20px; }
+  .overview-marks { transform: scale(2.2); margin-top: 68px; }
+  .film-guide { font-size: 42px; gap: 12px; }
+  .film-guide svg { width: 36px; height: 52px; }
+  .geo-entry > header .story-film { zoom: 2.8; height: min(278px, calc((var(--view) - var(--copy) - var(--hint)) / 2.8)); }
+  .dock-brand { transform: scale(1.9); transform-origin: left center; }
+  .manual nav { height: 110px; }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .story-film::cue { font-size: 19px; }
+  .geo-entry [data-scene='opening'] .story-copy p { font-size: 43px; line-height: 1.4; }
+  .geo-entry [data-scene='opening'] .story-copy h2 { font-size: 86px; }
+  .geo-entry [data-scene='opening'] { overflow: clip; }
+  .search-stage { scale: 1.45; margin-block: 140px; }
+  .geo-entry .tour-open { font-size: 32px; padding-block: 16px; }
+}

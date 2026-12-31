@@ -7,6 +7,7 @@ import { markdownToHtml } from '@/lib/markdown';
 import { formatDate } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import PostViews from '@/components/blog/post-views';
+import GeoTour from '@/components/blog/geo-tour';
 import { BlogPostingStructuredData, BreadcrumbStructuredData } from '@/components/seo/structured-data';
 import { Calendar, Tag } from 'lucide-react';
 import Image from 'next/image';
@@ -75,6 +76,12 @@ export default async function Article({ params, locale }: PostPageProps & { loca
   const content = await markdownToHtml(post.content);
   const base = origin + localized(locale, "/");
   const postUrl = `${base}posts/${slug}/`;
+  const tags = post.tags?.map(tag => (
+    <Badge key={tag} variant="outline" className="flex items-center gap-1 text-xs">
+      <Tag className="h-3 w-3" />
+      {tag}
+    </Badge>
+  ));
 
   return (
     <>
@@ -100,6 +107,21 @@ export default async function Article({ params, locale }: PostPageProps & { loca
         ]}
       />
 
+      {slug === 'agentic-geo-sulwhasoo' ? (
+        <article className="py-5 sm:py-6">
+          <h1 className="text-balance text-center text-xl font-bold tracking-tight sm:text-3xl">
+            {post.title}
+          </h1>
+          <div className="mx-auto mt-3 flex max-w-[20rem] flex-wrap justify-center gap-2 sm:max-w-[38rem]">{tags}</div>
+          <div
+            className="mx-auto mt-4 mb-5 max-w-2xl space-y-2 text-balance text-center text-sm leading-relaxed sm:space-y-0 text-muted-foreground sm:text-base sm:leading-relaxed [&:lang(ko)]:break-keep [&_strong]:text-foreground"
+            dangerouslySetInnerHTML={{ __html: content }}
+          />
+          <div className="sr-only"><PostViews slug={slug} locale={locale} article /></div>
+          <GeoTour locale={locale} title={post.title} />
+          {post.coverImage && <noscript><Image src={post.coverImage} alt={post.title} width={1600} height={900} /></noscript>}
+        </article>
+      ) : (
       <article className="py-8 sm:py-12 lg:py-16">
         <div className="max-w-3xl mx-auto">
         {/* Header */}
@@ -133,16 +155,7 @@ export default async function Article({ params, locale }: PostPageProps & { loca
               </p>
             )}
 
-            {post.tags && post.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {post.tags.map((tag) => (
-                  <Badge key={tag} variant="outline" className="flex items-center gap-1 text-xs">
-                    <Tag className="h-3 w-3" />
-                    {tag}
-                  </Badge>
-                ))}
-              </div>
-            )}
+            {!!tags?.length && <div className="flex flex-wrap gap-2">{tags}</div>}
           </div>
         </header>
 
@@ -174,6 +187,7 @@ export default async function Article({ params, locale }: PostPageProps & { loca
         </div>
         </div>
       </article>
+      )}
     </>
   );
 }
