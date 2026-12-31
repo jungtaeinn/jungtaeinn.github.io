@@ -136,6 +136,23 @@ function updateTour(track, progress) {
             easing: 'ease-in-out',
         });
     }
+    // Fade only the outgoing frame over the new one. Do not keep hidden
+    // slides composited or clone their images on memory-limited phones.
+    if (mobileLayout.matches && !reduce && inView && Number.isFinite(current)) {
+        const old = track.querySelector('.tour-frame[aria-hidden="false"]');
+        if (old) {
+            old.style.display = 'block';
+            old.inert = true;
+            const fade = old.animate(
+                [{opacity:1,zIndex:2},{opacity:0,zIndex:2}],
+                {duration:240,easing:'ease-in-out'}
+            );
+            fade.onfinish = fade.oncancel = () => {
+                old.style.removeProperty('display');
+                old.inert = false;
+            };
+        }
+    }
     track.dataset.direction = current > step ? 'back' : 'forward';
     track.dataset.step = String(step);
     const group=sceneImages.get(track.querySelector('.tour-glass'));
@@ -168,6 +185,7 @@ function selectChannel(button) {
         return;
     const progress = (Number(button.dataset.frame) + 0.5) / Number(track.dataset.count);
     const {distance, travel} = scrollRange(track, sticky, scale(), Number(track.dataset.count));
+    cancelSwipe();
     // Explicit channel selections should not wait for a scroll transition.
     pacing.delete(track);
     window.scrollTo({top:scrollY - distance + travel*progress, behavior:'instant'});
@@ -833,54 +851,108 @@ function swipeTargets() {
     const last = first + stride * (count - 1);
     // Between chapters, land on the next cover or previous final frame.
     if (distance < 0) {
-      down = first;
+      down = {y:first,track,index:0};
       break;
     }
     if (distance > travel) {
-      up = last;
+      up = {y:last,track,index:count-1};
       continue;
     }
     const current = track.dataset.count ? Number(track.dataset.step) : lastMap;
-    if (current > 0) up = first + (current - 1) * stride;
+    if (current > 0) up = {y:first + (current - 1) * stride,track,index:current-1};
     if (current < count - 1) {
-      down = first + (current + 1) * stride;
+      down = {y:first + (current + 1) * stride,track,index:current+1};
       break;
     }
   }
   // Allow normal scrolling in the introduction and below the final sequence.
   const reach = innerHeight * 0.65;
-  return {up: y - up <= reach ? up : undefined, down: down - y <= reach ? down : undefined};
+  return {up: up && y - up.y <= reach ? up : undefined, down: down && down.y - y <= reach ? down : undefined};
 }
-let swipe;
-function cancelSwipe() { swipe = undefined; }
+let swipe, motionFrame = 0;
+function stopMotion() {
+  cancelAnimationFrame(motionFrame);
+  motionFrame = 0;
+}
+function cancelSwipe() {
+  stopMotion();
+  swipe = undefined;
+}
+// Use a frame-rate-independent response, keeping the view close to the
+// finger while dragging and easing the remaining distance after release.
+function followSwipe(time) {
+  motionFrame = 0;
+  if (!swipe || signal.aborted) return;
+  const dt = Math.min(48, Math.max(1, time - swipe.time));
+  swipe.time = time;
+  const remaining = swipe.goal - swipe.position;
+  const ease = 1 - Math.exp(-dt / (swipe.released ? 58 : 32));
+  swipe.position += remaining * ease;
+  const done = Math.abs(swipe.goal - swipe.position) < 0.6;
+  if (done) swipe.position = swipe.goal;
+  window.scrollTo({top:swipe.position, behavior:'instant'});
+  if (!done) motionFrame = requestAnimationFrame(followSwipe);
+  else if (swipe.released) swipe = undefined;
+}
+function moveTo(goal) {
+  swipe.goal = goal;
+  if (!motionFrame) {
+    swipe.time = performance.now();
+    motionFrame = requestAnimationFrame(followSwipe);
+  }
+}
+// Warm just the adjacent preview, using the step already identified at
+// touchstart. Avoid another set of layout reads during the gesture.
+function prepareFrame({track,index}) {
+  const group = sceneImages.get(track.querySelector('.tour-glass'));
+  if (!group?.near) return;
+  for (const item of group.items) {
+    if (item.slide === index && !item.active && (innerWidth <= 430 || !item.large)) loadImage(item.img);
+  }
+}
 page.addEventListener('touchstart', event => {
   cancelSwipe();
   if (!mobileLayout.matches || event.touches.length !== 1 ||
       window.visualViewport?.scale > 1 || event.target.closest('dialog,video,input,textarea')) return;
   const {clientX:x,clientY:y} = event.touches[0];
-  swipe = {x,y,...swipeTargets()};
+  swipe = {x,y,start:scrollY,position:scrollY,...swipeTargets()};
 }, {passive:true,signal});
 page.addEventListener('touchmove', event => {
-  if (!swipe) return;
+  if (!swipe || swipe.released) return;
   if (!event.cancelable || event.touches.length !== 1) return cancelSwipe();
-  if (swipe.handled) {
-    event.preventDefault();
-    return;
-  }
   const point = event.touches[0];
   const dy = swipe.y - point.clientY;
-  const target = dy > 0 ? swipe.down : swipe.up;
-  if (target === undefined || Math.abs(point.clientX - swipe.x) >= Math.abs(dy)) return cancelSwipe();
-  // Cancel the native fling on its first vertical move, including sub-threshold
-  // movement. Never capture taps, horizontal pans or two-finger zoom.
+  if (!swipe.direction) {
+    const target = dy > 0 ? swipe.down : swipe.up;
+    if (target === undefined || Math.abs(point.clientX - swipe.x) >= Math.abs(dy)) return cancelSwipe();
+    swipe.direction = Math.sign(dy);
+    swipe.target = target.y;
+    pacing.clear();
+    prepareFrame(target);
+  }
   event.preventDefault();
-  if (Math.abs(dy) < 22) return;
-  swipe.handled = true;
-  pacing.clear();
-  window.scrollTo({top:target,behavior:reduce ? 'instant' : 'smooth'});
+  const drag = Math.max(0,dy * swipe.direction);
+  swipe.commit = drag >= 22;
+  if (reduce) return;
+  // Resist overscroll without ever crossing the adjacent stop.
+  const span = swipe.target - swipe.start;
+  const fraction = 1 - Math.exp(-drag / Math.max(60, Math.abs(span)));
+  moveTo(swipe.start + span * fraction);
 }, {passive:false,signal});
-page.addEventListener('touchend', cancelSwipe, {passive:true,signal});
-page.addEventListener('touchcancel', cancelSwipe, {passive:true,signal});
+page.addEventListener('touchend', () => {
+  if (!swipe?.direction) return cancelSwipe();
+  const goal = swipe.commit ? swipe.target : swipe.start;
+  if (reduce) {
+    window.scrollTo({top:goal,behavior:'instant'});
+    return cancelSwipe();
+  }
+  swipe.released = true;
+  moveTo(goal);
+}, {passive:true,signal});
+page.addEventListener('touchcancel',cancelSwipe,{passive:true,signal});
+window.addEventListener('pagehide',cancelSwipe,{signal});
+mobileLayout.addEventListener('change',cancelSwipe,{signal});
+cleanup.push(cancelSwipe);
 function update(){
   if(signal.aborted)return;
   // Apply measurements outside the observer callback to avoid resize loops.
