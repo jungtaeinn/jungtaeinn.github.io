@@ -15,6 +15,16 @@ const urls = paths.flatMap(path => [origin + path, origin + '/en' + path]);
 const locations = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
 assert.deepEqual(locations.sort(), urls.sort(), 'Missing, duplicate or unexpected sitemap URL');
 
+for (const [, entry] of xml.matchAll(/<url>([\s\S]*?)<\/url>/g)) {
+  const url = entry.match(/<loc>([^<]+)<\/loc>/)?.[1];
+  const modified = entry.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+  assert(Number.isFinite(Date.parse(modified)), 'Invalid sitemap date for ' + url);
+  const ko = url.replace(origin + '/en/', origin + '/');
+  for (const [lang, href] of Object.entries({ ko, en: ko.replace(origin, origin + '/en'), 'x-default': ko })) {
+    assert(entry.includes('hreflang="' + lang + '" href="' + href + '"'), 'Invalid ' + lang + ' alternate for ' + url);
+  }
+}
+
 for (const url of urls) {
   const path = new URL(url).pathname;
   const html = readFileSync('out' + path + 'index.html', 'utf8');
