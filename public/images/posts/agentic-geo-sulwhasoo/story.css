@@ -3677,14 +3677,9 @@ body:has(.map-viewer[open]) {overflow:hidden}
     height: 38px;
   }
 }
-/* Keep each chapter in its own viewport. Longer service tours scroll freely. */
-html:has(.geo-entry .expanded + .manual),
-html:has(body.geo-entry > .manual > main) {
-  scroll-snap-type: y proximity;
-}
+/* Keep scroll positions stable when late media changes the layout. */
 .geo-entry .manual .sheet {
   min-height: calc(100svh - 145px);
-  scroll-snap-align: start;
   scroll-margin-top: 125px;
 }
 .geo-entry .manual .sheet:is([data-scene='opening'], [data-scene='voices'], [data-scene='next']) {

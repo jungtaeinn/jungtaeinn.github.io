@@ -14,6 +14,10 @@ export default function GeoTour({ locale, title }: { locale: Locale; title: stri
 
   useEffect(() => {
     const box = host.current!;
+    // A swipe past the start of the embedded tour can reach the page itself.
+    const root = document.documentElement;
+    const originalOverscroll = root.style.overscrollBehaviorY;
+    root.style.overscrollBehaviorY = 'contain';
     const controller = new AbortController();
     const resize = new ResizeObserver(() => {
       const scale = Math.min(1, box.clientWidth / 1440, box.clientHeight / 760);
@@ -37,6 +41,7 @@ export default function GeoTour({ locale, title }: { locale: Locale; title: stri
       .catch(() => { if (!controller.signal.aborted) setFailed(true); });
 
     return () => {
+      root.style.overscrollBehaviorY = originalOverscroll;
       resize.disconnect();
       controller.abort();
     };

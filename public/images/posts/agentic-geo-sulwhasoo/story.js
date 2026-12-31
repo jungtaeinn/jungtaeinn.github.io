@@ -191,11 +191,7 @@ function startCycle(root, select) {
         if (!entry)
             return;
         visible = entry.intersectionRatio >= 0.55;
-        if (!entry.isIntersecting) {
-            manual = false;
-            index = 0;
-            select(index);
-        }
+        // Pause offscreen without discarding the reader's selection.
         schedule();
     }, { threshold: [0, 0.55] });
     observer.observe(root);
@@ -255,9 +251,7 @@ function bindMeasurement(root, tabs, motion, select) {
             return;
         if (!entry.isIntersecting) {
             cancelAnimationFrame(frame);
-            started = false;
-            target = 0;
-            render(0);
+            if (started) render(target);
         }
         else if (!started && entry.intersectionRatio >= 0.85) {
             started = true;
@@ -282,14 +276,12 @@ function bindMeasurement(root, tabs, motion, select) {
         tabs.forEach((tab) => tab.removeEventListener('click', choose));
     };
 }
-/** Replay the entrance on re-entry, without restarting when scrolling around its threshold. */
+/** Reveal once so returning to a chapter does not replay its entrance. */
 function observeReveal(row) {
     const observer = new IntersectionObserver(([entry]) => {
         if (!entry)
             return;
-        if (!entry.isIntersecting)
-            row.dataset.ready = 'false';
-        else if (entry.intersectionRatio >= 0.95)
+        if (entry.intersectionRatio >= 0.95)
             row.dataset.ready = 'true';
     }, { threshold: [0, 0.95] });
     observer.observe(row);
@@ -518,13 +510,23 @@ clip.playsInline=true;
 clip.preload='auto';
 const canvas=document.createElement('canvas');
 canvas.className='folio-motion';
-canvas.width=2560;
-canvas.height=1698;
+canvas.width=0;
+// Allocate the backing store only while the transition is visible.
+function drawClip(){
+  if(!canvas.width){
+    const scale=Math.min(2,devicePixelRatio * (window.frameElement?.getBoundingClientRect().width || innerWidth) / innerWidth);
+    canvas.width=Math.round(1280*scale);
+    canvas.height=Math.round(849*scale);
+  }
+  ctx.drawImage(clip,0,0,canvas.width,canvas.height);
+}
 canvas.hidden=true;
 folio.after(canvas);
 const ctx=canvas.getContext('2d',{alpha:false});
 let playing=false, callback, timeout;
 function settleFolio(){
+  if(stage.dataset.ready==='true')return;
+  folioObserver.disconnect();
   playing=false;
   clearTimeout(timeout);
   clip.pause();
@@ -532,10 +534,16 @@ function settleFolio(){
   canvas.hidden=true;
   projectPanel(productPage,610,corners.at(-1));
   stage.dataset.ready='true';
+  canvas.width=0;
+  clip.onended=clip.onerror=clip.onloadeddata=clip.onseeked=null;
+  if(clip.hasAttribute('src')){
+    clip.removeAttribute('src');
+    clip.load();
+  }
 }
 function drawFolio(_,frame){
   if(!playing)return;
-  ctx.drawImage(clip,0,0,canvas.width,canvas.height);
+  drawClip();
   projectPanel(productPage,610,corners[Math.min(corners.length-1,Math.round(frame.mediaTime*60))]);
   canvas.hidden=false;
   callback=clip.requestVideoFrameCallback(drawFolio);
@@ -544,17 +552,15 @@ clip.onended=clip.onerror=settleFolio;
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 // Prepare the detached pose before the section reaches the sticky position.
 function prepareFolio(){
-  if(playing || stage.dataset.ready==='true' || clip.readyState<2)return;
-  ctx.drawImage(clip,0,0,canvas.width,canvas.height);
+  if(!ctx || playing || stage.dataset.ready==='true' || clip.readyState<2)return;
+  drawClip();
   projectPanel(productPage,610,corners[0]);
   canvas.hidden=false;
 }
 clip.onloadeddata=clip.onseeked=prepareFolio;
-new IntersectionObserver(([entry])=>{
+const folioObserver=new IntersectionObserver(([entry])=>{
   if(!entry.isIntersecting){
-    settleFolio();
-    stage.dataset.ready='false';
-    if(clip.src && clip.currentTime>0)clip.currentTime=0;
+    if(clip.hasAttribute('src'))settleFolio();
   }else if(!playing && stage.dataset.ready!=='true'){
     if(still.matches || !clip.requestVideoFrameCallback || !ctx || entry.boundingClientRect.top<0)return settleFolio();
     if(!clip.src)clip.src=folio.dataset.clip;
@@ -565,7 +571,8 @@ new IntersectionObserver(([entry])=>{
     timeout=setTimeout(settleFolio,4500);
     clip.play().catch(settleFolio);
   }
-},{threshold:[0,.68]}).observe(stage);
+},{threshold:[0,.68]});
+folioObserver.observe(stage);
 observeReveal(document.querySelector('.voice-sources'));
 document.querySelectorAll('.schema-field, .chat-sources, .swot-tabs').forEach(observeReveal);
 const v=document.querySelector('video'),cards=[...document.querySelectorAll('article')],reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
