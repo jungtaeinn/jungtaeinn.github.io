@@ -8,7 +8,7 @@ featured: true
 coverImage: "/images/posts/agentic-geo-sulwhasoo/cover.jpg"
 ---
 
-We built **Agentic GEO** to turn customer questions into content AI can cite. Its success at Sulwhasoo led us to expand it across Amorepacific.
+We first built **Agentic GEO**, our AI search optimization platform, for Sulwhasoo, one of Amorepacific’s flagship brands, then expanded it across the company.
 
 As Lead PM, I guided the platform from concept to delivery and built its core AI agents.
 
