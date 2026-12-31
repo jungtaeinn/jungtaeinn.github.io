@@ -12,4 +12,4 @@ We built **Agentic GEO** to turn customer questions into content AI can cite. It
 
 As Lead PM, I guided the platform from concept to delivery and built its core AI agents.
 
-To show how these agents work together, I built the interactive tour below and wrote and produced the video.
+I created the interactive tour below, including the script and video, to show how these agents work together.
